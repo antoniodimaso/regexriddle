@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String      @id @default(cuid())
+  username     String      @unique
+  email        String      @unique
+  passwordHash String
+  avatarUrl    String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  challenges   Challenge[]
+  attempts     Attempt[]
+}
+
+model Challenge {
+  id              String          @id @default(cuid())
+  authorId        String
+  title           String
+  description     String?
+  secretPattern   String
+  flags           String          @default("")
+  positiveExample String
+  negativeExample String
+  isPublished     Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  author         User            @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  controlStrings ControlString[]
+  attempts       Attempt[]
+
+  @@index([authorId])
+  @@index([createdAt])
+}
+
+model ControlString {
+  id            String    @id @default(cuid())
+  challengeId   String
+  value         String
+  expectedMatch Boolean
+  createdAt     DateTime  @default(now())
+
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@index([challengeId])
+}
+
+model Attempt {
+  id                   String   @id @default(cuid())
+  challengeId          String
+  userId               String
+  proposedPattern      String
+  flags                String   @default("")
+  positiveMatchedCount Int
+  negativeCorrectCount Int
+  totalPositive        Int
+  totalNegative        Int
+  isSolved             Boolean  @default(false)
+  createdAt            DateTime @default(now())
+
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([challengeId])
+  @@index([userId])
+  @@index([isSolved])
+}
