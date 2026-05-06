@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_AVATAR_URL_LENGTH } from '../config/limits.js';
 
 const usernameSchema = z
   .string()
@@ -22,5 +23,5 @@ export const loginSchema = z.object({
 
 export const updateProfileSchema = z.object({
   username: usernameSchema.optional(),
-  avatarUrl: z.string().trim().url().max(500).nullable().optional()
+  avatarUrl: z.string().trim().url().max(MAX_AVATAR_URL_LENGTH).nullable().optional()
 });

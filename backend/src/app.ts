@@ -2,7 +2,9 @@ import cors from 'cors';
 import express from 'express';
 import session from 'express-session';
 import helmet from 'helmet';
+import { resolve } from 'node:path';
 import { env, isProduction } from './config/env.js';
+import { SESSION_COOKIE_NAME, SESSION_MAX_AGE_MS } from './config/security.js';
 import { apiRoutes } from './routes/index.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 
@@ -18,10 +20,11 @@ export function createApp() {
     })
   );
   app.use(express.json({ limit: '64kb' }));
+  app.use('/uploads', express.static(resolve(process.cwd(), 'uploads'), { dotfiles: 'deny' }));
 
   app.use(
     session({
-      name: 'regexriddle.sid',
+      name: SESSION_COOKIE_NAME,
       secret: env.sessionSecret,
       resave: false,
       saveUninitialized: false,
@@ -29,7 +32,7 @@ export function createApp() {
         httpOnly: true,
         sameSite: 'lax',
         secure: isProduction,
-        maxAge: 1000 * 60 * 60 * 6
+        maxAge: SESSION_MAX_AGE_MS
       }
     })
   );

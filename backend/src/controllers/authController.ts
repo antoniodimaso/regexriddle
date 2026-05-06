@@ -1,11 +1,19 @@
-import bcrypt from 'bcrypt';
 import type { Request, Response } from 'express';
-import { prisma } from '../config/prisma.js';
+import { randomUUID } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
+import { AVATAR_UPLOAD_DIR } from '../config/limits.js';
+import { SESSION_COOKIE_NAME } from '../config/security.js';
 import { ApiError } from '../utils/apiError.js';
 import { toPublicUser } from '../utils/publicUser.js';
 import { loginSchema, registerSchema, updateProfileSchema } from '../validators/authSchemas.js';
-
-const PASSWORD_SALT_ROUNDS = 12;
+import {
+  getUserById,
+  loginUser,
+  registerUser,
+  updateAvatarForUser,
+  updateProfileForUser
+} from '../services/authService.js';
 
 function regenerateSession(req: Request): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -27,15 +35,7 @@ function destroySession(req: Request): Promise<void> {
 
 export async function register(req: Request, res: Response) {
   const input = registerSchema.parse(req.body);
-  const passwordHash = await bcrypt.hash(input.password, PASSWORD_SALT_ROUNDS);
-
-  const user = await prisma.user.create({
-    data: {
-      username: input.username,
-      email: input.email,
-      passwordHash
-    }
-  });
+  const user = await registerUser(input);
 
   await regenerateSession(req);
   req.session.userId = user.id;
@@ -46,22 +46,7 @@ export async function register(req: Request, res: Response) {
 
 export async function login(req: Request, res: Response) {
   const input = loginSchema.parse(req.body);
-  const normalizedLogin = input.emailOrUsername.toLowerCase();
-
-  const user = await prisma.user.findFirst({
-    where: {
-      OR: [{ email: normalizedLogin }, { username: input.emailOrUsername }]
-    }
-  });
-
-  if (!user) {
-    throw new ApiError(401, 'Invalid credentials');
-  }
-
-  const passwordMatches = await bcrypt.compare(input.password, user.passwordHash);
-  if (!passwordMatches) {
-    throw new ApiError(401, 'Invalid credentials');
-  }
+  const user = await loginUser(input);
 
   await regenerateSession(req);
   req.session.userId = user.id;
@@ -72,7 +57,7 @@ export async function login(req: Request, res: Response) {
 
 export async function logout(req: Request, res: Response) {
   await destroySession(req);
-  res.clearCookie('regexriddle.sid');
+  res.clearCookie(SESSION_COOKIE_NAME);
   res.status(204).send();
 }
 
@@ -81,7 +66,7 @@ export async function me(req: Request, res: Response) {
     return res.json({ user: null });
   }
 
-  const user = await prisma.user.findUnique({ where: { id: req.session.userId } });
+  const user = await getUserById(req.session.userId);
   if (!user) {
     await destroySession(req).catch(() => undefined);
     return res.json({ user: null });
@@ -96,14 +81,42 @@ export async function updateProfile(req: Request, res: Response) {
   }
 
   const input = updateProfileSchema.parse(req.body);
-
-  const user = await prisma.user.update({
-    where: { id: req.session.userId },
-    data: {
-      ...(input.username !== undefined ? { username: input.username } : {}),
-      ...(input.avatarUrl !== undefined ? { avatarUrl: input.avatarUrl } : {})
-    }
-  });
+  const user = await updateProfileForUser(req.session.userId, input);
 
   res.json({ user: toPublicUser(user) });
+}
+
+export async function uploadAvatar(req: Request, res: Response) {
+  if (!req.session.userId) {
+    throw new ApiError(401, 'Authentication required');
+  }
+
+  if (!req.file) {
+    throw new ApiError(400, 'Avatar image is required');
+  }
+
+  const extension = getExtensionFromMimeType(req.file.mimetype) ?? extname(req.file.originalname).toLowerCase();
+  const filename = `${req.session.userId}-${Date.now()}-${randomUUID()}${extension}`;
+  const relativePath = join(AVATAR_UPLOAD_DIR, filename).replaceAll('\\', '/');
+  const absoluteDirectory = join(process.cwd(), AVATAR_UPLOAD_DIR);
+  const absolutePath = join(process.cwd(), relativePath);
+
+  await mkdir(absoluteDirectory, { recursive: true });
+  await writeFile(absolutePath, req.file.buffer);
+
+  const avatarUrl = `/${relativePath}`;
+  const user = await updateAvatarForUser(req.session.userId, avatarUrl);
+
+  res.json({ user: toPublicUser(user), avatarUrl });
+}
+
+function getExtensionFromMimeType(mimeType: string): string | undefined {
+  const extensions: Record<string, string> = {
+    'image/jpeg': '.jpg',
+    'image/png': '.png',
+    'image/webp': '.webp',
+    'image/gif': '.gif'
+  };
+
+  return extensions[mimeType];
 }

@@ -1,7 +1,9 @@
 node_modules/
 dist/
 .env
+*.log
 prisma/dev.db
-prisma/dev.db-journal
-coverage/
-.DS_Store
+prisma/*.db
+prisma/*.db-journal
+uploads/*
+!uploads/.gitkeep

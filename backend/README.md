@@ -5,7 +5,7 @@ REST API backend for **WEBTECH'S REGEXRIDDLE**.
 ## Stack
 
 - TypeScript
-- Node.js 22.x
+- Node.js 22.x+
 - Express 5
 - Prisma
 - SQLite
@@ -15,6 +15,24 @@ REST API backend for **WEBTECH'S REGEXRIDDLE**.
 - zod
 - safe-regex2
 - worker_threads
+- multer
+
+## Architecture
+
+The backend is structured as a modular monolith organized in layers:
+
+```txt
+routes        HTTP endpoint declarations
+controllers   HTTP request/response handling
+services      application and domain logic
+repositories  database access through Prisma
+serializers   stable API response DTOs
+validators    input validation with Zod
+middlewares   auth, rate limit, upload and error handling
+workers       isolated regex execution
+config        centralized limits/security settings
+```
+The frontend only depends on the API contract.
 
 ## Setup
 
@@ -64,7 +82,11 @@ PATCH  /api/auth/me
 ```txt
 GET    /api/users/me/stats
 PATCH  /api/users/me
+POST   /api/users/me/avatar
 ```
+
+`POST /api/users/me/avatar` expects `multipart/form-data` with a file field named `avatar`.
+The following are the allowed image types: jpeg, png, webp, gif.
 
 ### Challenges
 
@@ -106,7 +128,31 @@ GET    /api/leaderboard
 }
 ```
 
-## Security notes
+## Standard error response
+
+Errors use a response template:
+
+```json
+{
+  "error": {
+    "message": "Validation error",
+    "code": "VALIDATION_ERROR",
+    "details": {}
+  }
+}
+```
+
+The most common error codes are:
+
+```txt
+VALIDATION_ERROR
+RESOURCE_ALREADY_EXISTS
+UPLOAD_ERROR
+API_ERROR
+INTERNAL_SERVER_ERROR
+```
+
+## Regarding Security
 
 The backend never exposes `secretPattern` or hidden `controlStrings` through public challenge endpoints.
 
@@ -119,6 +165,8 @@ Regex execution is protected by:
 - `safe-regex2` static safety check;
 - execution inside `worker_threads` with timeout.
 
+Avatar uploads are stored under `uploads/avatars`, exposed through `/uploads/...`, and ignored by Git.
+
 ## Useful scripts
 
 ```bash
@@ -128,3 +176,9 @@ npm run start            # run compiled output
 npm run prisma:studio    # inspect database
 npm run db:seed          # reset demo data
 ```
+
+## Environment variables
+
+This project uses environment variables loaded from a local .env file.
+A template is provided in .env.example.
+Create your local .env file by copying the contents of the example.

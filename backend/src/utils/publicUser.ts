@@ -1,11 +1,5 @@
-import type { User } from '@prisma/client';
+import { serializeUser, type UserForSerialization } from '../serializers/userSerializer.js';
 
-export function toPublicUser(user: User) {
-  return {
-    id: user.id,
-    username: user.username,
-    email: user.email,
-    avatarUrl: user.avatarUrl,
-    createdAt: user.createdAt
-  };
+export function toPublicUser(user: UserForSerialization) {
+  return serializeUser(user);
 }
