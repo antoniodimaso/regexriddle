@@ -1,0 +1,16 @@
+.alert {
+  border: 1px dashed var(--color-border);
+  padding: 0.85rem 1rem;
+  color: var(--color-text);
+  background: var(--color-surface-strong);
+  line-height: 1.55;
+}
+
+.alert::before {
+  content: "> ";
+  color: var(--color-muted);
+}
+
+.info { border-color: var(--color-border); }
+.success { border-color: var(--color-success); color: var(--color-success); }
+.danger { border-color: var(--color-danger); color: var(--color-danger); }

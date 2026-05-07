@@ -1,0 +1,13 @@
+.authPage {
+  width: min(100%, 34rem);
+  margin-inline: auto;
+}
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+.switch {
+  color: var(--color-muted);
+  margin: 0;
+}
+.switch a { color: var(--color-text); }

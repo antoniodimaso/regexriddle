@@ -1,0 +1,17 @@
+.logo {
+  margin: 0;
+  color: var(--color-text);
+  text-align: center;
+  font-size: clamp(0.42rem, 1.4vw, 1rem);
+  line-height: 1.08;
+  white-space: pre;
+  text-shadow: var(--glow-soft);
+}
+
+.compact {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1rem;
+  line-height: 1;
+  white-space: pre;
+}

@@ -1,0 +1,139 @@
+# REGEXRIDDLE Frontend
+
+React + TypeScript + Vite frontend for the Web Technologies REGEXRIDDLE project.
+
+The frontend is a Single Page Application that talks to the Express backend only through REST API calls. It does not access the database directly and does not know the backend internal architecture.
+
+## Stack
+
+- React
+- TypeScript
+- Vite
+- React Router
+- CSS Modules
+- Fetch API
+
+## Project structure
+
+```txt
+frontend/
+  src/
+    api/          API client and endpoint modules
+    components/   reusable UI components
+    context/      AuthContext and shared auth state
+    hooks/        custom React hooks
+    layouts/      application shell and page layout
+    pages/        SPA route screens
+    routes/       route guards
+    styles/       global CSS variables and reset/base styles
+    types/        TypeScript DTOs aligned with backend API responses
+    utils/        small formatting/form helpers
+```
+
+## Environment variables
+
+A template is provided in `.env.example`.
+
+Create your local `.env` file:
+
+### Windows PowerShell
+
+```powershell
+Copy-Item .env.example .env
+```
+
+### macOS / Linux
+
+```bash
+cp .env.example .env
+```
+
+Default local value:
+
+```env
+VITE_API_BASE_URL=http://localhost:3000/api
+```
+
+The backend must allow `http://localhost:5173` as `FRONTEND_ORIGIN`.
+
+## Install and run
+
+From the `frontend/` directory:
+
+```bash
+npm install
+npm run dev
+```
+
+Open:
+
+```txt
+http://localhost:5173
+```
+
+## Production build
+
+```bash
+npm run build
+npm run preview
+```
+
+## API contract used by the frontend
+
+The frontend expects the backend endpoints already defined for the project:
+
+```txt
+POST   /api/auth/register
+POST   /api/auth/login
+POST   /api/auth/logout
+GET    /api/auth/me
+PATCH  /api/auth/me
+
+GET    /api/challenges
+POST   /api/challenges
+GET    /api/challenges/:id
+POST   /api/challenges/:id/attempts
+GET    /api/challenges/:id/attempts/me
+
+GET    /api/leaderboard
+GET    /api/users/me/stats
+POST   /api/users/me/avatar
+```
+
+All normal data exchange uses JSON. Avatar upload uses `multipart/form-data`, then receives JSON back.
+
+## Design direction
+
+The UI uses a dark terminal-inspired ASCII visual language:
+
+- black background
+- white monospaced text
+- ASCII-like borders and panels
+- responsive Flex/Grid layouts
+- green for matching/success states
+- red for rejection/error states
+- yellow for medium/warning states
+
+The style is intentionally ASCII-inspired, not pure ASCII, to preserve usability and responsiveness.
+
+## Notes for Git
+
+Commit these files:
+
+```txt
+frontend/package.json
+frontend/README.md
+frontend/.env.example
+frontend/index.html
+frontend/tsconfig*.json
+frontend/vite.config.ts
+frontend/src/
+```
+
+Do not commit:
+
+```txt
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+```

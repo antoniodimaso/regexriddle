@@ -1,0 +1,23 @@
+.shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.main {
+  width: min(100%, var(--content-max));
+  margin-inline: auto;
+  padding: var(--space-6) var(--page-gutter);
+}
+
+.footer {
+  width: min(100%, var(--content-max));
+  margin-inline: auto;
+  padding: var(--space-4) var(--page-gutter);
+  border-top: 1px dashed var(--color-border);
+  color: var(--color-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}

@@ -1,0 +1,93 @@
+import { ApiError, type ApiErrorBody } from "../types/api";
+
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ?? "http://localhost:3000/api";
+
+type RequestOptions = Omit<RequestInit, "body"> & {
+  body?: unknown;
+  isFormData?: boolean;
+};
+
+function buildHeaders(body: unknown, isFormData?: boolean, headers?: HeadersInit): HeadersInit {
+  if (isFormData) {
+    return headers ?? {};
+  }
+
+  if (body === undefined || body === null) {
+    return {
+      Accept: "application/json",
+      ...(headers ?? {})
+    };
+  }
+
+  return {
+    Accept: "application/json",
+    "Content-Type": "application/json",
+    ...(headers ?? {})
+  };
+}
+
+async function parseResponse(response: Response): Promise<unknown> {
+  const contentType = response.headers.get("content-type") ?? "";
+
+  if (response.status === 204) {
+    return null;
+  }
+
+  if (contentType.includes("application/json")) {
+    return response.json();
+  }
+
+  return response.text();
+}
+
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { body, isFormData, headers, ...rest } = options;
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    credentials: "include",
+    ...rest,
+    headers: buildHeaders(body, isFormData, headers),
+    body: body === undefined || body === null ? undefined : isFormData ? (body as BodyInit) : JSON.stringify(body)
+  });
+
+  const data = await parseResponse(response);
+
+  if (!response.ok) {
+    const maybeError = data as ApiErrorBody;
+    const message =
+      maybeError?.error?.message ?? maybeError?.message ?? `Request failed with status ${response.status}`;
+    const code = maybeError?.error?.code ?? maybeError?.code;
+    throw new ApiError(message, response.status, code, maybeError?.error?.details);
+  }
+
+  return data as T;
+}
+
+export function getApiAssetUrl(path?: string | null): string | null {
+  if (!path) return null;
+  if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("data:")) return path;
+  const apiRoot = API_BASE_URL.replace(/\/api$/, "");
+  return `${apiRoot}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+export function toUserMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    switch (error.code) {
+      case "AUTH_REQUIRED":
+        return "Please log in to continue.";
+      case "VALIDATION_ERROR":
+        return "Please check the highlighted fields.";
+      case "RATE_LIMITED":
+        return "Too many requests. Try again later.";
+      case "CHALLENGE_ALREADY_SOLVED":
+        return "You already solved this challenge.";
+      case "CANNOT_SOLVE_OWN_CHALLENGE":
+        return "You cannot solve your own challenge.";
+      default:
+        return error.message;
+    }
+  }
+
+  if (error instanceof Error) return error.message;
+  return "Unexpected error. Please try again.";
+}

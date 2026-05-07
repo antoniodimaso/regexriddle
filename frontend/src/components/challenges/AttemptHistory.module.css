@@ -1,0 +1,29 @@
+.tableWrap { overflow-x: auto; }
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.table th,
+.table td {
+  border-bottom: 1px dashed var(--color-border);
+  padding: 0.8rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  color: var(--color-muted);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.table code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.solved { color: var(--color-success); }
+.notSolved { color: var(--color-danger); }
+.empty { color: var(--color-muted); margin: 0; }

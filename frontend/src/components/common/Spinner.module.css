@@ -1,0 +1,13 @@
+.spinner {
+  color: var(--color-muted);
+  padding: var(--space-4);
+}
+
+.cursor {
+  animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
