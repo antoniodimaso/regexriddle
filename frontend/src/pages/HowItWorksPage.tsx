@@ -3,11 +3,11 @@ import { TerminalPanel } from "../components/common/TerminalPanel";
 import styles from "./HowItWorksPage.module.css";
 
 const steps = [
-  ["1", "A creator defines a secret regex, one visible matching example, and one visible non-matching example."],
-  ["2", "The creator also adds hidden positive and negative control strings. These stay server-side."],
-  ["3", "Other players submit their own regex attempts without seeing the secret pattern."],
-  ["4", "The backend tests each attempt against the hidden controls and returns only numeric feedback."],
-  ["5", "A challenge is solved when all positive controls match and all negative controls are rejected."]
+  ["1", "A creator hides a pattern inside a new riddle and gives players two clues: one accepted string and one rejected string."],
+  ["2", "The riddle also contains secret test cases, prepared in advance to make sure the answer really works."],
+  ["3", "Players read the clues, reason about the pattern, and submit regex attempts to solve the riddle."],
+  ["4", "Each attempt receives feedback: how many hidden accepted and rejected strings were handled correctly."],
+  ["5", "The riddle is solved when a player writes a regex that behaves correctly on all hidden test cases."]
 ];
 
 export function HowItWorksPage() {
@@ -15,10 +15,10 @@ export function HowItWorksPage() {
     <div className={styles.page}>
       <TerminalPanel title="How it works">
         <div className={styles.intro}>
-          <h1>REGEXRIDDLE is “guess the rule”, but with regex.</h1>
+          <h1>REGEXRIDDLE is a game about guessing regex patterns.</h1>
           <p>
-            The goal is not to discover the exact original expression. The goal is to write an expression that behaves
-            correctly against the hidden test strings.
+            In every challenge you are given one matching example and one rejected example, 
+            then you must craft a regex that satisfies ALL the secret test strings prepared by the creator.
           </p>
         </div>
       </TerminalPanel>
