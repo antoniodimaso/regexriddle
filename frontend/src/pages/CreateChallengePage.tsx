@@ -9,12 +9,12 @@ export function CreateChallengePage() {
         <div className={styles.copy}>
           <h1>Build a new hidden pattern.</h1>
           <p>
-            The secret regex and hidden controls are stored only on the backend. Players will see only the public examples
-            and numeric feedback after each attempt.
+            Choose a hidden pattern and two clues that will be shown to players. The secret examples are additional tests that will check whether 
+            their answers really solve your riddle.
           </p>
         </div>
       </TerminalPanel>
-      <TerminalPanel title="Challenge payload">
+      <TerminalPanel title="Challenge details">
         <ChallengeForm />
       </TerminalPanel>
     </div>

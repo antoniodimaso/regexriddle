@@ -1,4 +1,3 @@
-import type React from "react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { challengeApi } from "../../api/challengeApi";
@@ -6,6 +5,7 @@ import { toUserMessage } from "../../api/client";
 import { splitMultiline } from "../../utils/forms";
 import { Alert } from "../common/Alert";
 import { Button } from "../common/Button";
+import { DraftableForm } from "../common/DraftableForm";
 import { FormField } from "../common/FormField";
 import styles from "./ChallengeForm.module.css";
 
@@ -18,6 +18,10 @@ type FormState = {
   negativeExample: string;
   positiveControls: string;
   negativeControls: string;
+};
+
+type SubmitHelpers = {
+  commitDraft: () => void;
 };
 
 const initialState: FormState = {
@@ -33,34 +37,32 @@ const initialState: FormState = {
 
 export function ChallengeForm() {
   const navigate = useNavigate();
-  const [form, setForm] = useState<FormState>(initialState);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function updateField(field: keyof FormState) {
-    return (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      setForm((current) => ({ ...current, [field]: event.currentTarget.value }));
-    };
-  }
-
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function handleSubmit(form: FormState, helpers: SubmitHelpers) {
     setError(null);
 
     const positiveControls = splitMultiline(form.positiveControls, 10);
     const negativeControls = splitMultiline(form.negativeControls, 10);
 
-    if (!form.title.trim() || !form.secretPattern.trim() || !form.positiveExample.trim() || !form.negativeExample.trim()) {
+    if (
+      !form.title.trim() ||
+      !form.secretPattern.trim() ||
+      !form.positiveExample.trim() ||
+      !form.negativeExample.trim()
+    ) {
       setError("Title, secret regex, positive example and negative example are required.");
       return;
     }
 
     if (positiveControls.length === 0 || negativeControls.length === 0) {
-      setError("Add at least one positive and one negative hidden control string.");
+      setError("Add at least one accepted and one rejected secret example.");
       return;
     }
 
     setIsSubmitting(true);
+
     try {
       const response = await challengeApi.createChallenge({
         title: form.title.trim(),
@@ -72,6 +74,8 @@ export function ChallengeForm() {
         positiveControls,
         negativeControls
       });
+
+      helpers.commitDraft();
       navigate(`/challenges/${response.challenge.id}`);
     } catch (err) {
       setError(toUserMessage(err));
@@ -81,74 +85,107 @@ export function ChallengeForm() {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      {error ? <Alert tone="danger">{error}</Alert> : null}
-      <div className={styles.gridTwo}>
-        <FormField label="Title" name="title" value={form.title} onChange={updateField("title")} placeholder="Only numbers" />
-        <FormField label="Flags" name="flags" value={form.flags} onChange={updateField("flags")} placeholder="i" maxLength={8} />
-      </div>
-      <FormField
-        label="Description"
-        name="description"
-        multiline
-        value={form.description}
-        onChange={updateField("description")}
-        placeholder="Explain the visible rule without revealing the solution."
-        rows={4}
-      />
-      <FormField
-        label="Secret regex"
-        name="secretPattern"
-        value={form.secretPattern}
-        onChange={updateField("secretPattern")}
-        placeholder="^[0-9]+$"
-        hint="This is stored server-side and never shown to solvers."
-      />
-      <div className={styles.gridTwo}>
-        <FormField
-          label="Positive example"
-          name="positiveExample"
-          value={form.positiveExample}
-          onChange={updateField("positiveExample")}
-          placeholder="12345"
-          hint="Visible to every player. Must match the secret regex."
-        />
-        <FormField
-          label="Negative example"
-          name="negativeExample"
-          value={form.negativeExample}
-          onChange={updateField("negativeExample")}
-          placeholder="hello"
-          hint="Visible to every player. Must not match the secret regex."
-        />
-      </div>
-      <div className={styles.gridTwo}>
-        <FormField
-          label="Hidden positive controls"
-          name="positiveControls"
-          multiline
-          value={form.positiveControls}
-          onChange={updateField("positiveControls")}
-          placeholder={"123\n007\n9999"}
-          hint="One per line. Maximum 10. These must match."
-          rows={8}
-        />
-        <FormField
-          label="Hidden negative controls"
-          name="negativeControls"
-          multiline
-          value={form.negativeControls}
-          onChange={updateField("negativeControls")}
-          placeholder={"abc\n12a\nhello"}
-          hint="One per line. Maximum 10. These must not match."
-          rows={8}
-        />
-      </div>
-      <div className={styles.actions}>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Creating" : "Create challenge"}
-        </Button>
-      </div>
-    </form>
+    <DraftableForm<FormState>
+      draftKey="regexriddle:create-challenge-draft:v1"
+      initialValue={initialState}
+      className={styles.form}
+      isSubmitting={isSubmitting}
+      onSubmit={handleSubmit}
+    >
+      {({ form, updateField }) => (
+        <>
+          {error ? <Alert tone="danger">{error}</Alert> : null}
+
+          <div className={styles.gridTwo}>
+            <FormField
+              label="Title"
+              name="title"
+              value={form.title}
+              onChange={(event) => updateField("title", event.currentTarget.value)}
+              placeholder="Only numbers"
+            />
+
+            <FormField
+              label="Flags"
+              name="flags"
+              value={form.flags}
+              onChange={(event) => updateField("flags", event.currentTarget.value)}
+              placeholder="i"
+              maxLength={8}
+              hint="Optional. Use supported regex flags such as i when needed."
+            />
+          </div>
+
+          <FormField
+            label="Description"
+            name="description"
+            multiline
+            value={form.description}
+            onChange={(event) => updateField("description", event.currentTarget.value)}
+            placeholder="Give players a short clue without revealing the solution."
+            rows={4}
+          />
+
+          <FormField
+            label="Secret regex"
+            name="secretPattern"
+            value={form.secretPattern}
+            onChange={(event) => updateField("secretPattern", event.currentTarget.value)}
+            placeholder="^[0-9]+$"
+            hint="This is the answer pattern. Players will not see it."
+          />
+
+          <div className={styles.gridTwo}>
+            <FormField
+              label="Positive example"
+              name="positiveExample"
+              value={form.positiveExample}
+              onChange={(event) => updateField("positiveExample", event.currentTarget.value)}
+              placeholder="12345"
+              hint="Visible clue. This string should match the secret regex."
+            />
+
+            <FormField
+              label="Negative example"
+              name="negativeExample"
+              value={form.negativeExample}
+              onChange={(event) => updateField("negativeExample", event.currentTarget.value)}
+              placeholder="hello"
+              hint="Visible clue. This string should not match the secret regex."
+            />
+          </div>
+
+          <div className={styles.gridTwo}>
+            <FormField
+              label="Secret accepted examples"
+              name="positiveControls"
+              multiline
+              value={form.positiveControls}
+              onChange={(event) => updateField("positiveControls", event.currentTarget.value)}
+              placeholder={"123\n007\n9999"}
+              hint="One per line. Maximum 10. A correct answer must accept these."
+              rows={8}
+            />
+
+            <FormField
+              label="Secret rejected examples"
+              name="negativeControls"
+              multiline
+              value={form.negativeControls}
+              onChange={(event) => updateField("negativeControls", event.currentTarget.value)}
+              placeholder={"abc\n12a\nhello"}
+              hint="One per line. Maximum 10. A correct answer must reject these."
+              rows={8}
+            />
+          </div>
+
+          <div className={styles.actions}>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Creating" : "Create challenge"}
+            </Button>
+          </div>
+        </>
+      )}
+    </DraftableForm>
   );
 }

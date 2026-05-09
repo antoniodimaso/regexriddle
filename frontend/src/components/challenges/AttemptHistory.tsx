@@ -4,7 +4,7 @@ import styles from "./AttemptHistory.module.css";
 
 export function AttemptHistory({ attempts }: { attempts: Attempt[] }) {
   if (attempts.length === 0) {
-    return <p className={styles.empty}>No attempts yet. Be the first process to run.</p>;
+    return <p className={styles.empty}>No attempts yet. Make the first move.</p>;
   }
 
   return (

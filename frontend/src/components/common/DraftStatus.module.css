@@ -1,0 +1,23 @@
+.draftStatus {
+  align-items: center;
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  color: var(--color-muted);
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+  line-height: 1.55;
+  padding: var(--space-3);
+}
+
+.draftStatus::before {
+  color: var(--color-muted);
+  content: "> ";
+}
+
+@media (max-width: 760px) {
+  .draftStatus {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -20,9 +20,6 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: "how-it-works", element: <HowItWorksPage /> },
-      { path: "challenges", element: <ChallengesPage /> },
-      { path: "challenges/:id", element: <ChallengeDetailPage /> },
-      { path: "leaderboard", element: <LeaderboardPage /> },
       {
         element: <PublicOnlyRoute />,
         children: [
@@ -33,6 +30,9 @@ const router = createBrowserRouter([
       {
         element: <ProtectedRoute />,
         children: [
+          { path: "challenges", element: <ChallengesPage /> },
+          { path: "challenges/:id", element: <ChallengeDetailPage /> },
+          { path: "leaderboard", element: <LeaderboardPage /> },
           { path: "create", element: <CreateChallengePage /> },
           { path: "profile", element: <ProfilePage /> }
         ]

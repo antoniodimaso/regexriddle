@@ -2,14 +2,19 @@
   position: sticky;
   top: 0;
   z-index: 10;
+  border-bottom: 1px solid var(--color-border);
+  background: rgba(3, 3, 3, 0.92);
+  backdrop-filter: blur(10px);
+}
+
+.navbarInner {
+  width: min(calc(100% - (var(--page-gutter) * 2)), var(--content-max));
+  margin-inline: auto;
   display: grid;
   grid-template-columns: auto 1fr auto;
   gap: var(--space-4);
   align-items: center;
-  padding: var(--space-3) var(--page-gutter);
-  border-bottom: 1px solid var(--color-border);
-  background: rgba(3, 3, 3, 0.92);
-  backdrop-filter: blur(10px);
+  padding-block: var(--space-3);
 }
 
 .brand,
@@ -45,6 +50,7 @@
   align-items: center;
   gap: var(--space-2);
   justify-content: flex-end;
+  flex-wrap: wrap;
 }
 
 .userLink {
@@ -56,7 +62,7 @@
 }
 
 @media (max-width: 860px) {
-  .navbar {
+  .navbarInner {
     grid-template-columns: 1fr;
     justify-items: start;
   }
@@ -67,6 +73,5 @@
 
   .authArea {
     justify-content: flex-start;
-    flex-wrap: wrap;
   }
 }

@@ -6,12 +6,10 @@ import { LinkButton } from "../components/common/Button";
 import { Spinner } from "../components/common/Spinner";
 import { TerminalPanel } from "../components/common/TerminalPanel";
 import { ChallengeCard } from "../components/challenges/ChallengeCard";
-import { useAuth } from "../hooks/useAuth";
 import type { Challenge } from "../types/challenge";
 import styles from "./ChallengesPage.module.css";
 
 export function ChallengesPage() {
-  const { isAuthenticated } = useAuth();
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -52,10 +50,10 @@ export function ChallengesPage() {
       <TerminalPanel title="Challenge index">
         <div className={styles.headerRow}>
           <div>
-            <h1>Public riddles</h1>
-            <p>Read the visible examples, infer the hidden rule, submit a regex, and climb the leaderboard.</p>
+            <h1>Riddle board</h1>
+            <p>Choose a challenge and infer the hidden rule to climb the leaderboard.</p>
           </div>
-          {isAuthenticated ? <LinkButton to="/create">Create challenge</LinkButton> : <LinkButton to="/login" variant="ghost">Login to play</LinkButton>}
+          <LinkButton to="/create">Create challenge</LinkButton>
         </div>
       </TerminalPanel>
 
@@ -72,7 +70,7 @@ export function ChallengesPage() {
 
       {!isLoading && !error && filteredChallenges.length === 0 ? (
         <TerminalPanel title="Empty index">
-          <p className={styles.empty}>No challenge found. Create the first riddle and seed the board.</p>
+          <p className={styles.empty}>No riddles found. Create the first one and start the board.</p>
         </TerminalPanel>
       ) : null}
 

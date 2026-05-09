@@ -1,10 +1,10 @@
-import type React from "react";
 import { useState } from "react";
 import { challengeApi } from "../../api/challengeApi";
 import { toUserMessage } from "../../api/client";
 import type { Attempt } from "../../types/challenge";
 import { Alert } from "../common/Alert";
 import { Button } from "../common/Button";
+import { DraftableForm } from "../common/DraftableForm";
 import { FormField } from "../common/FormField";
 import styles from "./AttemptForm.module.css";
 
@@ -13,27 +13,43 @@ type Props = {
   onAttemptCreated: (attempt: Attempt) => void;
 };
 
+type AttemptFormState = {
+  proposedPattern: string;
+  flags: string;
+};
+
+type SubmitHelpers = {
+  commitDraft: () => void;
+  clearDraft: () => void;
+};
+
+const initialAttemptForm: AttemptFormState = {
+  proposedPattern: "",
+  flags: ""
+};
+
 export function AttemptForm({ challengeId, onAttemptCreated }: Props) {
-  const [proposedPattern, setProposedPattern] = useState("");
-  const [flags, setFlags] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function handleSubmit(form: AttemptFormState, helpers: SubmitHelpers) {
     setError(null);
 
-    if (!proposedPattern.trim()) {
+    if (!form.proposedPattern.trim()) {
       setError("Insert a regex before submitting.");
       return;
     }
 
     setIsSubmitting(true);
+
     try {
       const response = await challengeApi.submitAttempt(challengeId, {
-        proposedPattern: proposedPattern.trim(),
-        flags: flags.trim()
+        proposedPattern: form.proposedPattern.trim(),
+        flags: form.flags.trim()
       });
+
+      helpers.commitDraft();
+      helpers.clearDraft();
       onAttemptCreated(response.attempt);
     } catch (err) {
       setError(toUserMessage(err));
@@ -43,32 +59,45 @@ export function AttemptForm({ challengeId, onAttemptCreated }: Props) {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      {error ? <Alert tone="danger">{error}</Alert> : null}
-      <FormField
-        label="Attempt regex"
-        name="proposedPattern"
-        multiline
-        value={proposedPattern}
-        onChange={(event) => setProposedPattern(event.currentTarget.value)}
-        placeholder="^[a-z]+$"
-        hint="Use anchors ^ and $ if the entire string must match."
-        rows={5}
-      />
-      <FormField
-        label="Flags"
-        name="flags"
-        value={flags}
-        onChange={(event) => setFlags(event.currentTarget.value)}
-        placeholder="i"
-        maxLength={8}
-        hint="Optional. Use only flags allowed by the backend."
-      />
-      <div className={styles.actions}>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Submitting" : "Submit attempt"}
-        </Button>
-      </div>
-    </form>
+    <DraftableForm<AttemptFormState>
+      draftKey={`regexriddle:attempt-draft:${challengeId}:v1`}
+      initialValue={initialAttemptForm}
+      className={styles.form}
+      isSubmitting={isSubmitting}
+      onSubmit={handleSubmit}
+    >
+      {({ form, updateField }) => (
+        <>
+          {error ? <Alert tone="danger">{error}</Alert> : null}
+
+          <FormField
+            label="Your regex"
+            name="proposedPattern"
+            multiline
+            value={form.proposedPattern}
+            onChange={(event) => updateField("proposedPattern", event.currentTarget.value)}
+            placeholder="^[a-z]+$"
+            hint="Use ^ and $ when your answer should match the whole string."
+            rows={5}
+          />
+
+          <FormField
+            label="Flags"
+            name="flags"
+            value={form.flags}
+            onChange={(event) => updateField("flags", event.currentTarget.value)}
+            placeholder="i"
+            maxLength={8}
+            hint="Optional. Use supported regex flags such as i when needed."
+          />
+
+          <div className={styles.actions}>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Submitting" : "Submit attempt"}
+            </Button>
+          </div>
+        </>
+      )}
+    </DraftableForm>
   );
 }

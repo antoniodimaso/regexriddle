@@ -35,12 +35,6 @@ export function LeaderboardPage() {
 
   return (
     <div className={styles.page}>
-      <TerminalPanel title="Leaderboard">
-        <div className={styles.copy}>
-          <h1>Ranked by solved riddles.</h1>
-          <p>Tie-breaker: lower average attempts. Precision matters.</p>
-        </div>
-      </TerminalPanel>
       {isLoading ? <Spinner label="Loading leaderboard" /> : null}
       {error ? <Alert tone="danger">{error}</Alert> : null}
       {!isLoading && !error ? <TerminalPanel title="Ranking table"><LeaderboardTable entries={entries} currentUsername={user?.username} /></TerminalPanel> : null}
