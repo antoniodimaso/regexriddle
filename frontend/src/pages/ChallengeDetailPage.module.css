@@ -1,26 +1,49 @@
-.page { display: grid; gap: var(--space-5); }
-.backLink { color: var(--color-muted); text-decoration: none; }
-.backLink:hover { color: var(--color-text); }
 .layout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(22rem, 1.1fr);
-  gap: var(--space-5);
   align-items: start;
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: minmax(0, 0.9fr) minmax(22rem, 1.1fr);
 }
-.sideColumn { display: grid; gap: var(--space-5); }
-.challengeInfo { display: grid; gap: var(--space-5); }
-.titleRow { display: flex; justify-content: space-between; gap: var(--space-4); align-items: start; }
-.titleRow h1 { margin: 0 0 0.6rem; font-size: clamp(1.4rem, 2.5vw, 2.2rem); }
-.titleRow p { margin: 0; color: var(--color-muted); }
-.titleRow span { color: var(--color-text); }
-.description { color: var(--color-muted); line-height: 1.75; margin: 0; }
-.exampleGrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
-.exampleGrid div { border: 1px dashed var(--color-border); padding: var(--space-4); display: grid; gap: var(--space-2); }
-.match { color: var(--color-success); }
-.reject { color: var(--color-danger); }
-.meta { margin: 0; display: grid; gap: var(--space-3); }
-.meta div { display: grid; grid-template-columns: 8rem 1fr; gap: var(--space-3); border-bottom: 1px dashed var(--color-border); padding-bottom: var(--space-2); }
-.meta dt { color: var(--color-muted); }
-.meta dd { margin: 0; }
-@media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
-@media (max-width: 620px) { .exampleGrid, .meta div { grid-template-columns: 1fr; } }
+
+.sideColumn {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.challengeInfo {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.titleRow {
+  align-items: start;
+  display: flex;
+  gap: var(--space-4);
+  justify-content: space-between;
+}
+
+.titleRow h1 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+}
+
+.titleRow p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.titleRow span {
+  color: var(--color-text);
+}
+
+.description {
+  color: var(--color-muted);
+  line-height: 1.75;
+  margin: 0;
+}
+
+@media (max-width: 980px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

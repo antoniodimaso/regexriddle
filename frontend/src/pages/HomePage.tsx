@@ -1,14 +1,16 @@
+import { AsciiLogo } from "../components/common/AsciiLogo";
+import { ActionRow } from "../components/common/ActionRow";
 import { LinkButton } from "../components/common/Button";
 import { TerminalPanel } from "../components/common/TerminalPanel";
-import { AsciiLogo } from "../components/common/AsciiLogo";
-import styles from "./HomePage.module.css";
+import { PageStack } from "../components/layout/PageStack";
 import { useAuth } from "../hooks/useAuth";
+import styles from "./HomePage.module.css";
 
 export function HomePage() {
   const { isAuthenticated } = useAuth();
 
   return (
-    <div className={styles.page}>
+    <PageStack gap="large">
       <TerminalPanel>
         <section className={styles.hero}>
           <AsciiLogo />
@@ -20,16 +22,16 @@ export function HomePage() {
             correct strings and reject the wrong ones.
           </p>
 
-          <div className={styles.actions}>
+          <ActionRow align="center">
             <LinkButton to={isAuthenticated ? "/challenges" : "/login"}>
               {isAuthenticated ? "Start" : "Log in to start"}
             </LinkButton>
             <LinkButton to="/how-it-works" variant="ghost">
               How it works
             </LinkButton>
-          </div>
+          </ActionRow>
         </section>
       </TerminalPanel>
-    </div>
+    </PageStack>
   );
 }

@@ -1,15 +1,23 @@
 import type { LeaderboardEntry } from "../../types/leaderboard";
 import { compactNumber } from "../../utils/format";
+import { DataTable } from "../common/DataTable";
+import { EmptyState } from "../common/EmptyState";
 import styles from "./LeaderboardTable.module.css";
 
-export function LeaderboardTable({ entries, currentUsername }: { entries: LeaderboardEntry[]; currentUsername?: string }) {
+export function LeaderboardTable({
+  entries,
+  currentUsername
+}: {
+  entries: LeaderboardEntry[];
+  currentUsername?: string;
+}) {
   if (entries.length === 0) {
-    return <p className={styles.empty}>No solved riddles yet. The ranking table is waiting for its first entry.</p>;
+    return <EmptyState>No solved riddles yet. The ranking table is waiting for its first entry.</EmptyState>;
   }
 
   return (
-    <div className={styles.wrap}>
-      <table className={styles.table}>
+    <DataTable minWidth="38rem">
+      <table>
         <caption>REGEXRIDDLE leaderboard</caption>
         <thead>
           <tr>
@@ -23,6 +31,7 @@ export function LeaderboardTable({ entries, currentUsername }: { entries: Leader
           {entries.map((entry, index) => {
             const username = entry.username ?? entry.user?.username ?? "unknown";
             const isCurrent = currentUsername && username === currentUsername;
+
             return (
               <tr key={`${username}-${entry.userId ?? index}`} className={isCurrent ? styles.current : ""}>
                 <td>{isCurrent ? "→" : entry.rank ?? index + 1}</td>
@@ -34,6 +43,6 @@ export function LeaderboardTable({ entries, currentUsername }: { entries: Leader
           })}
         </tbody>
       </table>
-    </div>
+    </DataTable>
   );
 }

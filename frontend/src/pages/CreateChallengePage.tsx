@@ -1,22 +1,21 @@
 import { ChallengeForm } from "../components/challenges/ChallengeForm";
+import { PageIntro } from "../components/common/PageIntro";
 import { TerminalPanel } from "../components/common/TerminalPanel";
-import styles from "./CreateChallengePage.module.css";
+import { PageStack } from "../components/layout/PageStack";
 
 export function CreateChallengePage() {
   return (
-    <div className={styles.page}>
+    <PageStack>
       <TerminalPanel title="Create challenge">
-        <div className={styles.copy}>
-          <h1>Build a new hidden pattern.</h1>
-          <p>
-            Choose a hidden pattern and two clues that will be shown to players. The secret examples are additional tests that will check whether 
-            their answers really solve your riddle.
-          </p>
-        </div>
+        <PageIntro
+          title="Build a new hidden pattern."
+          description="Choose a hidden pattern and two clues that will be shown to players. Secret examples are additional tests that check whether their answers really solve your riddle."
+        />
       </TerminalPanel>
+
       <TerminalPanel title="Challenge details">
         <ChallengeForm />
       </TerminalPanel>
-    </div>
+    </PageStack>
   );
 }

@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { leaderboardApi } from "../api/leaderboardApi";
 import { toUserMessage } from "../api/client";
-import { Alert } from "../components/common/Alert";
-import { Spinner } from "../components/common/Spinner";
+import { LoadState } from "../components/common/LoadState";
 import { TerminalPanel } from "../components/common/TerminalPanel";
 import { LeaderboardTable } from "../components/leaderboard/LeaderboardTable";
+import { PageStack } from "../components/layout/PageStack";
 import { useAuth } from "../hooks/useAuth";
 import type { LeaderboardEntry } from "../types/leaderboard";
-import styles from "./LeaderboardPage.module.css";
 
 export function LeaderboardPage() {
   const { user } = useAuth();
@@ -17,27 +16,43 @@ export function LeaderboardPage() {
 
   useEffect(() => {
     let isMounted = true;
+
     async function load() {
       setIsLoading(true);
       setError(null);
+
       try {
         const result = await leaderboardApi.getLeaderboard();
-        if (isMounted) setEntries(result);
+        if (isMounted) {
+          setEntries(result);
+        }
       } catch (err) {
-        if (isMounted) setError(toUserMessage(err));
+        if (isMounted) {
+          setError(toUserMessage(err));
+        }
       } finally {
-        if (isMounted) setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
     }
+
     void load();
-    return () => { isMounted = false; };
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   return (
-    <div className={styles.page}>
-      {isLoading ? <Spinner label="Loading leaderboard" /> : null}
-      {error ? <Alert tone="danger">{error}</Alert> : null}
-      {!isLoading && !error ? <TerminalPanel title="Ranking table"><LeaderboardTable entries={entries} currentUsername={user?.username} /></TerminalPanel> : null}
-    </div>
+    <PageStack>
+      <LoadState isLoading={isLoading} error={error} loadingLabel="Loading leaderboard" />
+
+      {!isLoading && !error ? (
+        <TerminalPanel title="Ranking table">
+          <LeaderboardTable entries={entries} currentUsername={user?.username} />
+        </TerminalPanel>
+      ) : null}
+    </PageStack>
   );
 }

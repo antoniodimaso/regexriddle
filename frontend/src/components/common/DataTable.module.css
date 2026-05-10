@@ -1,0 +1,35 @@
+.wrap {
+  overflow-x: auto;
+}
+
+.wrap table {
+  border-collapse: collapse;
+  min-width: var(--table-min-width);
+  width: 100%;
+}
+
+.wrap caption {
+  color: var(--color-muted);
+  margin-bottom: var(--space-3);
+  text-align: left;
+}
+
+.wrap th,
+.wrap td {
+  border-bottom: 1px dashed var(--color-border);
+  padding: 0.85rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.wrap th {
+  color: var(--color-muted);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wrap code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

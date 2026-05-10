@@ -3,9 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { challengeApi } from "../../api/challengeApi";
 import { toUserMessage } from "../../api/client";
 import { splitMultiline } from "../../utils/forms";
+import { ActionRow } from "../common/ActionRow";
 import { Alert } from "../common/Alert";
 import { Button } from "../common/Button";
 import { DraftableForm } from "../common/DraftableForm";
+import { FieldGrid } from "../common/FieldGrid";
 import { FormField } from "../common/FormField";
 import styles from "./ChallengeForm.module.css";
 
@@ -96,7 +98,7 @@ export function ChallengeForm() {
         <>
           {error ? <Alert tone="danger">{error}</Alert> : null}
 
-          <div className={styles.gridTwo}>
+          <FieldGrid>
             <FormField
               label="Title"
               name="title"
@@ -114,7 +116,7 @@ export function ChallengeForm() {
               maxLength={8}
               hint="Optional. Use supported regex flags such as i when needed."
             />
-          </div>
+          </FieldGrid>
 
           <FormField
             label="Description"
@@ -135,7 +137,7 @@ export function ChallengeForm() {
             hint="This is the answer pattern. Players will not see it."
           />
 
-          <div className={styles.gridTwo}>
+          <FieldGrid>
             <FormField
               label="Positive example"
               name="positiveExample"
@@ -153,9 +155,9 @@ export function ChallengeForm() {
               placeholder="hello"
               hint="Visible clue. This string should not match the secret regex."
             />
-          </div>
+          </FieldGrid>
 
-          <div className={styles.gridTwo}>
+          <FieldGrid>
             <FormField
               label="Secret accepted examples"
               name="positiveControls"
@@ -177,13 +179,13 @@ export function ChallengeForm() {
               hint="One per line. Maximum 10. A correct answer must reject these."
               rows={8}
             />
-          </div>
+          </FieldGrid>
 
-          <div className={styles.actions}>
+          <ActionRow align="end">
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Creating" : "Create challenge"}
             </Button>
-          </div>
+          </ActionRow>
         </>
       )}
     </DraftableForm>

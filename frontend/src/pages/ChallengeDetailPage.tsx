@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { challengeApi } from "../api/challengeApi";
 import { toUserMessage } from "../api/client";
 import { AttemptForm } from "../components/challenges/AttemptForm";
 import { AttemptHistory } from "../components/challenges/AttemptHistory";
 import { AttemptResult } from "../components/challenges/AttemptResult";
+import { ChallengeExamples } from "../components/challenges/ChallengeExamples";
 import { Alert } from "../components/common/Alert";
+import { BackLink } from "../components/common/BackLink";
 import { Badge } from "../components/common/Badge";
+import { DescriptionList } from "../components/common/DescriptionList";
 import { Spinner } from "../components/common/Spinner";
 import { TerminalPanel } from "../components/common/TerminalPanel";
+import { PageStack } from "../components/layout/PageStack";
 import type { Attempt, Challenge } from "../types/challenge";
 import { formatDate } from "../utils/format";
 import styles from "./ChallengeDetailPage.module.css";
@@ -86,10 +90,8 @@ export function ChallengeDetailPage() {
   const author = challenge.author?.username ?? challenge.authorUsername ?? "unknown";
 
   return (
-    <div className={styles.page}>
-      <Link className={styles.backLink} to="/challenges">
-        &lt; Back to challenges
-      </Link>
+    <PageStack>
+      <BackLink to="/challenges">Back to challenges</BackLink>
 
       <div className={styles.layout}>
         <TerminalPanel title="Challenge details">
@@ -105,38 +107,22 @@ export function ChallengeDetailPage() {
               <Badge tone="warning">{challenge.difficulty ?? "riddle"}</Badge>
             </div>
 
-            {challenge.description ? (
-              <p className={styles.description}>{challenge.description}</p>
-            ) : null}
+            {challenge.description ? <p className={styles.description}>{challenge.description}</p> : null}
 
-            <div className={styles.exampleGrid}>
-              <div>
-                <strong className={styles.match}>POSITIVE EXAMPLE</strong>
-                <code>{challenge.positiveExample}</code>
-              </div>
+            <ChallengeExamples
+              positiveLabel="POSITIVE EXAMPLE"
+              positiveValue={challenge.positiveExample}
+              negativeLabel="NEGATIVE EXAMPLE"
+              negativeValue={challenge.negativeExample}
+            />
 
-              <div>
-                <strong className={styles.reject}>NEGATIVE EXAMPLE</strong>
-                <code>{challenge.negativeExample}</code>
-              </div>
-            </div>
-
-            <dl className={styles.meta}>
-              <div>
-                <dt>Created</dt>
-                <dd>{formatDate(challenge.createdAt)}</dd>
-              </div>
-
-              <div>
-                <dt>Flags</dt>
-                <dd>{challenge.flags || "none"}</dd>
-              </div>
-
-              <div>
-                <dt>Hidden answer</dt>
-                <dd>protected</dd>
-              </div>
-            </dl>
+            <DescriptionList
+              items={[
+                { label: "Created", value: formatDate(challenge.createdAt) },
+                { label: "Flags", value: challenge.flags || "none" },
+                { label: "Hidden answer", value: "protected" }
+              ]}
+            />
           </article>
         </TerminalPanel>
 
@@ -156,6 +142,6 @@ export function ChallengeDetailPage() {
       <TerminalPanel title="Attempt history">
         <AttemptHistory attempts={attempts} />
       </TerminalPanel>
-    </div>
+    </PageStack>
   );
 }

@@ -1,33 +1,4 @@
-.wrap { overflow-x: auto; }
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 620px;
-}
-
-.table caption {
-  text-align: left;
-  color: var(--color-muted);
-  margin-bottom: var(--space-3);
-}
-
-.table th,
-.table td {
-  border: 1px dashed var(--color-border);
-  padding: 0.9rem;
-  text-align: left;
-}
-
-.table th {
-  color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 400;
-}
-
 .current td {
   color: var(--color-success);
   background: rgba(91, 255, 120, 0.04);
 }
-
-.empty { color: var(--color-muted); margin: 0; }

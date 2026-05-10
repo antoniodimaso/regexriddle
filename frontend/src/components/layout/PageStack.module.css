@@ -1,0 +1,11 @@
+.stack {
+  display: grid;
+}
+
+.default {
+  gap: var(--space-5);
+}
+
+.large {
+  gap: var(--space-6);
+}

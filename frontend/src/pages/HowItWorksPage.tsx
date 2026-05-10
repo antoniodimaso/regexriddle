@@ -1,5 +1,5 @@
-import { LinkButton } from "../components/common/Button";
 import { TerminalPanel } from "../components/common/TerminalPanel";
+import { PageStack } from "../components/layout/PageStack";
 import styles from "./HowItWorksPage.module.css";
 
 const steps = [
@@ -186,7 +186,7 @@ const regexExamples = [
 
 export function HowItWorksPage() {
   return (
-    <div className={styles.page}>
+    <PageStack>
       <TerminalPanel title="Regex rules">
         <div className={styles.regexGuide}>
           <p>
@@ -262,6 +262,6 @@ export function HowItWorksPage() {
           </TerminalPanel>
         ))}
       </div>
-    </div>
+    </PageStack>
   );
 }

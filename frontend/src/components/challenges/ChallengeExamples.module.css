@@ -1,0 +1,39 @@
+.examples {
+  border-bottom: 1px dashed var(--color-border);
+  border-top: 1px dashed var(--color-border);
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: var(--space-3);
+}
+
+.examples div {
+  min-width: 0;
+}
+
+.examples span {
+  display: block;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.examples code {
+  display: block;
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.match {
+  color: var(--color-success);
+}
+
+.noMatch {
+  color: var(--color-danger);
+}
+
+@media (max-width: 560px) {
+  .examples {
+    grid-template-columns: 1fr;
+  }
+}

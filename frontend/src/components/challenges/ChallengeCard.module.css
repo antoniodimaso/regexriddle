@@ -14,8 +14,16 @@
   position: absolute;
   color: var(--color-muted);
 }
-.card::before { top: -0.65rem; left: -0.35rem; }
-.card::after { bottom: -0.7rem; right: -0.35rem; }
+
+.card::before {
+  top: -0.65rem;
+  left: -0.35rem;
+}
+
+.card::after {
+  bottom: -0.7rem;
+  right: -0.35rem;
+}
 
 .header,
 .footer {
@@ -30,7 +38,7 @@
   font-size: 0.85rem;
 }
 
-h3 {
+.card h3 {
   margin: 0.2rem 0 0;
   font-size: 1.1rem;
 }
@@ -40,28 +48,6 @@ h3 {
   line-height: 1.55;
   margin: 0;
 }
-
-.examples {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
-  border-top: 1px dashed var(--color-border);
-  border-bottom: 1px dashed var(--color-border);
-  padding-block: var(--space-3);
-}
-
-.examples div {
-  min-width: 0;
-}
-
-.examples code {
-  display: block;
-  margin-top: 0.5rem;
-  overflow-wrap: anywhere;
-}
-
-.match { color: var(--color-success); }
-.noMatch { color: var(--color-danger); }
 
 .footer {
   color: var(--color-muted);
@@ -73,8 +59,6 @@ h3 {
   text-decoration: none;
 }
 
-.footer a:hover { text-decoration: underline; }
-
-@media (max-width: 560px) {
-  .examples { grid-template-columns: 1fr; }
+.footer a:hover {
+  text-decoration: underline;
 }

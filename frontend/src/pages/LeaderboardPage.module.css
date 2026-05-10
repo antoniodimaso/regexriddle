@@ -1,3 +1,1 @@
-.page { display: grid; gap: var(--space-5); }
-.copy h1 { margin: 0 0 var(--space-2); }
-.copy p { margin: 0; color: var(--color-muted); }
+/* Page-specific styles are currently handled by reusable layout components. */

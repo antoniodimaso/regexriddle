@@ -2,6 +2,7 @@ import { useState } from "react";
 import { challengeApi } from "../../api/challengeApi";
 import { toUserMessage } from "../../api/client";
 import type { Attempt } from "../../types/challenge";
+import { ActionRow } from "../common/ActionRow";
 import { Alert } from "../common/Alert";
 import { Button } from "../common/Button";
 import { DraftableForm } from "../common/DraftableForm";
@@ -91,11 +92,11 @@ export function AttemptForm({ challengeId, onAttemptCreated }: Props) {
             hint="Optional. Use supported regex flags such as i when needed."
           />
 
-          <div className={styles.actions}>
+          <ActionRow align="end">
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Submitting" : "Submit attempt"}
             </Button>
-          </div>
+          </ActionRow>
         </>
       )}
     </DraftableForm>

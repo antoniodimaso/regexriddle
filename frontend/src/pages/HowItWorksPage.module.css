@@ -1,30 +1,14 @@
-.page {
+.steps {
+  align-items: stretch;
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
 }
 
-.intro {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.intro h1 {
-  margin: 0;
-  font-size: clamp(1.45rem, 3vw, 2.25rem);
-}
-
-.intro p,
 .steps p {
   color: var(--color-muted);
   line-height: 1.75;
   margin: 0;
-}
-
-.steps {
-  display: grid;
-  gap: var(--space-4);
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  align-items: stretch;
 }
 
 .regexGuide {
@@ -43,22 +27,19 @@
   white-space: nowrap;
 }
 
-.regexSections,
-.rulesGrid {
+.regexSections {
   display: grid;
-  grid-template-columns: 1fr;
   gap: var(--space-5);
+  grid-template-columns: 1fr;
   margin-top: var(--space-4);
 }
 
-.regexSection,
-.rulesGrid section {
+.regexSection {
   display: grid;
   gap: var(--space-2);
 }
 
-.regexSection h3,
-.rulesGrid h3 {
+.regexSection h3 {
   color: var(--color-text);
   font-size: 1rem;
   letter-spacing: 0.08em;
@@ -66,8 +47,7 @@
   text-transform: uppercase;
 }
 
-.regexList,
-.inlineList {
+.regexList {
   display: grid;
   gap: var(--space-2);
   list-style: none;
@@ -75,67 +55,24 @@
   padding: 0;
 }
 
-.inlineList {
-  margin-top: var(--space-2);
-}
-
-.regexList li,
-.inlineList li {
+.regexList li {
   color: var(--color-muted);
   line-height: 1.65;
   margin: 0;
   padding: 0;
 }
 
-.regexList code,
-.inlineList code {
+.regexList code {
   color: var(--color-text);
   margin-right: var(--space-2);
   white-space: nowrap;
 }
 
-.regexList span,
-.inlineList span {
+.regexList span {
   color: var(--color-muted);
 }
 
-.regexList span::before,
-.inlineList span::before {
+.regexList span::before {
   content: "— ";
   color: var(--color-muted);
-}
-
-.example {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-4);
-  align-items: start;
-}
-
-.example h2 {
-  margin: 0 0 var(--space-3);
-  font-size: 1rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.example p {
-  color: var(--color-muted);
-  line-height: 1.65;
-  margin: 0 0 var(--space-2);
-}
-
-.example span {
-  color: var(--color-text);
-}
-
-.example code {
-  color: var(--color-text);
-  white-space: nowrap;
-}
-
-@media (max-width: 760px) {
-  .example {
-    grid-template-columns: 1fr;
-  }
 }
