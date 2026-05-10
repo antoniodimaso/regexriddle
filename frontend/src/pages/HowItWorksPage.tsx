@@ -52,7 +52,7 @@ const regexRuleSections = [
       },
       {
         token: ".",
-        meaning: "matches almost any single character"
+        meaning: ". matches almost any single character, except line breaks"
       }
     ]
   },
@@ -69,7 +69,7 @@ const regexRuleSections = [
       },
       {
         token: "\\w",
-        meaning: "matches a word character: letter, digit, or underscore"
+        meaning: "\\w matches an ASCII word character: letter, digit, or underscore"
       },
       {
         token: "\\W",
@@ -161,7 +161,7 @@ const regexFlags = [
   },
   {
     flag: "u",
-    meaning: "enables Unicode-aware matching, useful for safer handling of non-ASCII characters"
+    meaning: "u enables Unicode-aware matching, useful when working with non-ASCII characters or Unicode escapes"
   }
 ];
 
@@ -190,18 +190,18 @@ export function HowItWorksPage() {
       <TerminalPanel title="Regex rules">
         <div className={styles.regexGuide}>
           <p>
-            A regex is a pattern used to describe which strings should match and which
+            A regex is a pattern that describes which strings should match and which
             strings should be rejected.
           </p>
 
           <p>
-            In REGEXRIDDLE, write only the pattern itself, without wrapping slashes:
+            In REGEXRIDDLE you only write the pattern itself without wrapping slashes:
             use <code>^[0-9]+$</code>, not <code>/^[0-9]+$/</code>.
           </p>
 
           <p>
-            If you want the whole string to follow your rule, usually start with{" "}
-            <code>^</code> and end with <code>$</code>. Without them, your regex may
+            If you want the whole string to follow your rule then start with{" "}
+            <code>^</code> and end with <code>$</code>. Without them your regex may
             match only a small part of the string.
           </p>
 
@@ -241,7 +241,7 @@ export function HowItWorksPage() {
           </section>
 
           <section className={styles.regexSection}>
-            <h3>Examples</h3>
+            <h3>Regex Examples</h3>
 
             <ul className={styles.regexList}>
               {regexExamples.map((item) => (

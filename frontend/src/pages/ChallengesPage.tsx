@@ -50,8 +50,7 @@ export function ChallengesPage() {
       <TerminalPanel title="Challenge index">
         <div className={styles.headerRow}>
           <div>
-            <h1>Riddle board</h1>
-            <p>Choose a challenge and infer the hidden rule to climb the leaderboard.</p>
+            <p>Choose a challenge and infer the hidden rule to .</p>
           </div>
           <LinkButton to="/create">Create challenge</LinkButton>
         </div>
