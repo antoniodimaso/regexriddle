@@ -7,11 +7,13 @@ import { env, isProduction } from './config/env.js';
 import { SESSION_COOKIE_NAME, SESSION_MAX_AGE_MS } from './config/security.js';
 import { apiRoutes } from './routes/index.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
+import { requestContext } from './middlewares/requestContext.js';
 
 export function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
+  app.use(requestContext);
   app.use(helmet());
   app.use(
     cors({

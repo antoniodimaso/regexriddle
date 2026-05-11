@@ -17,6 +17,7 @@ model User {
   updatedAt    DateTime    @updatedAt
   challenges   Challenge[]
   attempts     Attempt[]
+  auditLogs    AuditLog[]
 }
 
 model Challenge {
@@ -72,3 +73,29 @@ model Attempt {
   @@index([userId])
   @@index([isSolved])
 }
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  userId       String?
+  action       String
+  actorType    String   @default("user")
+  entityType   String?
+  entityId     String?
+  outcome      String
+  requestId    String?
+  ipHash       String?
+  userAgent    String?
+  method       String?
+  path         String?
+  statusCode   Int?
+  metadataJson String?
+  createdAt    DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@index([requestId])
+}
+

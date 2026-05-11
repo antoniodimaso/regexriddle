@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { AVATAR_UPLOAD_DIR } from '../config/limits.js';
 import { SESSION_COOKIE_NAME } from '../config/security.js';
+import { auditEvent } from '../services/auditService.js';
 import { ApiError } from '../utils/apiError.js';
 import { toPublicUser } from '../utils/publicUser.js';
 import { loginSchema, registerSchema, updateProfileSchema } from '../validators/authSchemas.js';
@@ -35,30 +36,103 @@ function destroySession(req: Request): Promise<void> {
 
 export async function register(req: Request, res: Response) {
   const input = registerSchema.parse(req.body);
-  const user = await registerUser(input);
 
-  await regenerateSession(req);
-  req.session.userId = user.id;
-  await saveSession(req);
+  try {
+    const user = await registerUser(input);
 
-  res.status(201).json({ user: toPublicUser(user) });
+    await regenerateSession(req);
+    req.session.userId = user.id;
+    await saveSession(req);
+
+    auditEvent({
+      req,
+      userId: user.id,
+      action: 'AUTH_REGISTER',
+      outcome: 'success',
+      entityType: 'user',
+      entityId: user.id,
+      statusCode: 201,
+      metadata: { username: user.username }
+    });
+
+    res.status(201).json({ user: toPublicUser(user) });
+  } catch (error) {
+    auditEvent({
+      req,
+      action: 'AUTH_REGISTER',
+      actorType: 'anonymous',
+      outcome: 'failure',
+      entityType: 'user',
+      metadata: { username: input.username }
+    });
+    throw error;
+  }
 }
 
 export async function login(req: Request, res: Response) {
   const input = loginSchema.parse(req.body);
-  const user = await loginUser(input);
 
-  await regenerateSession(req);
-  req.session.userId = user.id;
-  await saveSession(req);
+  try {
+    const user = await loginUser(input);
 
-  res.json({ user: toPublicUser(user) });
+    await regenerateSession(req);
+    req.session.userId = user.id;
+    await saveSession(req);
+
+    auditEvent({
+      req,
+      userId: user.id,
+      action: 'AUTH_LOGIN',
+      outcome: 'success',
+      entityType: 'user',
+      entityId: user.id,
+      metadata: { username: user.username }
+    });
+
+    res.json({ user: toPublicUser(user) });
+  } catch (error) {
+    auditEvent({
+      req,
+      action: 'AUTH_LOGIN',
+      actorType: 'anonymous',
+      outcome: 'failure',
+      entityType: 'user'
+    });
+    throw error;
+  }
 }
 
 export async function logout(req: Request, res: Response) {
-  await destroySession(req);
-  res.clearCookie(SESSION_COOKIE_NAME);
-  res.status(204).send();
+  const userId = req.session.userId ?? null;
+
+  try {
+    await destroySession(req);
+    res.clearCookie(SESSION_COOKIE_NAME);
+
+    auditEvent({
+      req,
+      userId,
+      action: 'AUTH_LOGOUT',
+      actorType: userId ? 'user' : 'anonymous',
+      outcome: 'success',
+      entityType: 'user',
+      entityId: userId,
+      statusCode: 204
+    });
+
+    res.status(204).send();
+  } catch (error) {
+    auditEvent({
+      req,
+      userId,
+      action: 'AUTH_LOGOUT',
+      actorType: userId ? 'user' : 'anonymous',
+      outcome: 'failure',
+      entityType: 'user',
+      entityId: userId
+    });
+    throw error;
+  }
 }
 
 export async function me(req: Request, res: Response) {
@@ -80,10 +154,37 @@ export async function updateProfile(req: Request, res: Response) {
     throw new ApiError(401, 'Authentication required');
   }
 
+  const userId = req.session.userId;
   const input = updateProfileSchema.parse(req.body);
-  const user = await updateProfileForUser(req.session.userId, input);
 
-  res.json({ user: toPublicUser(user) });
+  try {
+    const user = await updateProfileForUser(userId, input);
+
+    auditEvent({
+      req,
+      userId,
+      action: 'USER_PROFILE_UPDATE',
+      outcome: 'success',
+      entityType: 'user',
+      entityId: user.id,
+      metadata: {
+        usernameChanged: input.username !== undefined,
+        avatarUrlChanged: input.avatarUrl !== undefined
+      }
+    });
+
+    res.json({ user: toPublicUser(user) });
+  } catch (error) {
+    auditEvent({
+      req,
+      userId,
+      action: 'USER_PROFILE_UPDATE',
+      outcome: 'failure',
+      entityType: 'user',
+      entityId: userId
+    });
+    throw error;
+  }
 }
 
 export async function uploadAvatar(req: Request, res: Response) {
@@ -95,19 +196,50 @@ export async function uploadAvatar(req: Request, res: Response) {
     throw new ApiError(400, 'Avatar image is required');
   }
 
-  const extension = getExtensionFromMimeType(req.file.mimetype) ?? extname(req.file.originalname).toLowerCase();
-  const filename = `${req.session.userId}-${Date.now()}-${randomUUID()}${extension}`;
-  const relativePath = join(AVATAR_UPLOAD_DIR, filename).replaceAll('\\', '/');
-  const absoluteDirectory = join(process.cwd(), AVATAR_UPLOAD_DIR);
-  const absolutePath = join(process.cwd(), relativePath);
+  const userId = req.session.userId;
 
-  await mkdir(absoluteDirectory, { recursive: true });
-  await writeFile(absolutePath, req.file.buffer);
+  try {
+    const extension = getExtensionFromMimeType(req.file.mimetype) ?? extname(req.file.originalname).toLowerCase();
+    const filename = `${userId}-${Date.now()}-${randomUUID()}${extension}`;
+    const relativePath = join(AVATAR_UPLOAD_DIR, filename).replaceAll('\\', '/');
+    const absoluteDirectory = join(process.cwd(), AVATAR_UPLOAD_DIR);
+    const absolutePath = join(process.cwd(), relativePath);
 
-  const avatarUrl = `/${relativePath}`;
-  const user = await updateAvatarForUser(req.session.userId, avatarUrl);
+    await mkdir(absoluteDirectory, { recursive: true });
+    await writeFile(absolutePath, req.file.buffer);
 
-  res.json({ user: toPublicUser(user), avatarUrl });
+    const avatarUrl = `/${relativePath}`;
+    const user = await updateAvatarForUser(userId, avatarUrl);
+
+    auditEvent({
+      req,
+      userId,
+      action: 'USER_AVATAR_UPLOAD',
+      outcome: 'success',
+      entityType: 'user',
+      entityId: user.id,
+      metadata: {
+        mimeType: req.file.mimetype,
+        sizeBytes: req.file.size
+      }
+    });
+
+    res.json({ user: toPublicUser(user), avatarUrl });
+  } catch (error) {
+    auditEvent({
+      req,
+      userId,
+      action: 'USER_AVATAR_UPLOAD',
+      outcome: 'failure',
+      entityType: 'user',
+      entityId: userId,
+      metadata: {
+        mimeType: req.file.mimetype,
+        sizeBytes: req.file.size
+      }
+    });
+    throw error;
+  }
 }
 
 function getExtensionFromMimeType(mimeType: string): string | undefined {

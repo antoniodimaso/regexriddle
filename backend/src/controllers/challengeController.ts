@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { auditEvent } from '../services/auditService.js';
 import { ApiError } from '../utils/apiError.js';
 import { idParamSchema } from '../validators/common.js';
 import { createAttemptSchema, createChallengeSchema } from '../validators/challengeSchemas.js';
@@ -17,9 +18,41 @@ function assertAuthenticatedUser(req: Request): string {
 export async function createChallenge(req: Request, res: Response) {
   const authorId = assertAuthenticatedUser(req);
   const input = createChallengeSchema.parse(req.body);
-  const challenge = await createChallengeForAuthor(authorId, input);
 
-  res.status(201).json({ challenge: toChallengeListItem(challenge) });
+  try {
+    const challenge = await createChallengeForAuthor(authorId, input);
+
+    auditEvent({
+      req,
+      userId: authorId,
+      action: 'CHALLENGE_CREATE',
+      outcome: 'success',
+      entityType: 'challenge',
+      entityId: challenge.id,
+      statusCode: 201,
+      metadata: {
+        title: challenge.title,
+        positiveControlsCount: input.positiveControls.length,
+        negativeControlsCount: input.negativeControls.length
+      }
+    });
+
+    res.status(201).json({ challenge: toChallengeListItem(challenge) });
+  } catch (error) {
+    auditEvent({
+      req,
+      userId: authorId,
+      action: 'CHALLENGE_CREATE',
+      outcome: 'failure',
+      entityType: 'challenge',
+      metadata: {
+        title: input.title,
+        positiveControlsCount: input.positiveControls.length,
+        negativeControlsCount: input.negativeControls.length
+      }
+    });
+    throw error;
+  }
 }
 
 export async function listChallenges(req: Request, res: Response) {
@@ -46,9 +79,40 @@ export async function createAttempt(req: Request, res: Response) {
   const userId = assertAuthenticatedUser(req);
   const { id } = idParamSchema.parse(req.params);
   const input = createAttemptSchema.parse(req.body);
-  const attempt = await submitAttempt(userId, id, input);
 
-  res.status(201).json({ attempt: toAttemptResult(attempt) });
+  try {
+    const attempt = await submitAttempt(userId, id, input);
+
+    auditEvent({
+      req,
+      userId,
+      action: 'ATTEMPT_SUBMIT',
+      outcome: 'success',
+      entityType: 'attempt',
+      entityId: attempt.id,
+      statusCode: 201,
+      metadata: {
+        challengeId: id,
+        isSolved: attempt.isSolved,
+        positiveMatchedCount: attempt.positiveMatchedCount,
+        negativeCorrectCount: attempt.negativeCorrectCount,
+        totalPositive: attempt.totalPositive,
+        totalNegative: attempt.totalNegative
+      }
+    });
+
+    res.status(201).json({ attempt: toAttemptResult(attempt) });
+  } catch (error) {
+    auditEvent({
+      req,
+      userId,
+      action: 'ATTEMPT_SUBMIT',
+      outcome: 'failure',
+      entityType: 'attempt',
+      metadata: { challengeId: id }
+    });
+    throw error;
+  }
 }
 
 export async function getMyAttemptsForChallenge(req: Request, res: Response) {

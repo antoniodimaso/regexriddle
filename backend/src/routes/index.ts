@@ -10,6 +10,10 @@ apiRoutes.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'regexriddle-backend' });
 });
 
+apiRoutes.get('/debug/boom', () => {
+  throw new Error('Intentional 500 test');
+});
+
 apiRoutes.use('/auth', authRoutes);
 apiRoutes.use('/challenges', challengeRoutes);
 apiRoutes.use('/leaderboard', leaderboardRoutes);

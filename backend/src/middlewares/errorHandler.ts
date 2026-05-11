@@ -2,7 +2,9 @@ import type { NextFunction, Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
 import multer from 'multer';
 import { ZodError } from 'zod';
+import { auditEvent } from '../services/auditService.js';
 import { ApiError } from '../utils/apiError.js';
+import { logError } from '../utils/logger.js';
 
 function sendError(res: Response, statusCode: number, message: string, code: string, details?: unknown) {
   return res.status(statusCode).json({
@@ -14,11 +16,45 @@ function sendError(res: Response, statusCode: number, message: string, code: str
   });
 }
 
+function auditFailure(req: Request, statusCode: number, code: string) {
+  if (statusCode < 500) return;
+
+  auditEvent({
+    req,
+    action: 'SYSTEM_INTERNAL_ERROR',
+    actorType: req.session?.userId ? 'user' : 'anonymous',
+    outcome: 'failure',
+    statusCode,
+    entityType: 'http_request',
+    entityId: req.requestId ?? null,
+    metadata: {
+      code,
+      method: req.method,
+      path: req.originalUrl
+    }
+  });
+}
+
+function logServerError(req: Request, err: unknown, statusCode: number, code: string) {
+  if (statusCode < 500) return;
+
+  logError({
+    message: 'Unhandled server error while processing request',
+    error: err,
+    request: req,
+    source: 'http',
+    metadata: {
+      code,
+      statusCode
+    }
+  });
+}
+
 export function notFoundHandler(req: Request, _res: Response, next: NextFunction) {
   next(new ApiError(404, `Route not found: ${req.method} ${req.originalUrl}`));
 }
 
-export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
+export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction) {
   if (err instanceof ZodError) {
     return sendError(res, 400, 'Validation error', 'VALIDATION_ERROR', err.flatten());
   }
@@ -34,9 +70,15 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   }
 
   if (err instanceof ApiError) {
+    logServerError(req, err, err.statusCode, 'API_ERROR');
+    auditFailure(req, err.statusCode, 'API_ERROR');
     return sendError(res, err.statusCode, err.message, 'API_ERROR', err.details);
   }
 
-  console.error(err);
-  return sendError(res, 500, 'Internal server error', 'INTERNAL_SERVER_ERROR');
+  logServerError(req, err, 500, 'INTERNAL_SERVER_ERROR');
+  auditFailure(req, 500, 'INTERNAL_SERVER_ERROR');
+
+  return sendError(res, 500, 'Internal server error', 'INTERNAL_SERVER_ERROR', {
+    requestId: req.requestId ?? null
+  });
 }

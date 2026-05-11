@@ -152,6 +152,33 @@ API_ERROR
 INTERNAL_SERVER_ERROR
 ```
 
+
+## Audit logging and server error logs
+
+The backend persists security-relevant audit events in the `AuditLog` database table.
+The audited actions include:
+
+```txt
+AUTH_REGISTER
+AUTH_LOGIN
+AUTH_LOGOUT
+USER_PROFILE_UPDATE
+USER_AVATAR_UPLOAD
+CHALLENGE_CREATE
+ATTEMPT_SUBMIT
+SYSTEM_INTERNAL_ERROR
+```
+
+Audit records include request metadata such as request id, method, path, user id when available, user agent, hashed IP address, outcome and compact JSON metadata. Sensitive values such as passwords, session secrets, tokens and regex secret/control strings are not stored in audit metadata.
+
+Unhandled server errors and API errors with status code `>= 500` are written as JSON Lines to:
+
+```txt
+backend/logs/error.log
+```
+
+The response for an unexpected `500` also returns a `requestId`, which can be used to correlate the client-side failure with the server-side error log and the audit row. The log directory can be changed with `LOG_DIRECTORY`.
+
 ## Regarding Security
 
 The backend never exposes `secretPattern` or hidden `controlStrings` through public challenge endpoints.
@@ -182,3 +209,9 @@ npm run db:seed          # reset demo data
 This project uses environment variables loaded from a local .env file.
 A template is provided in .env.example.
 Create your local .env file by copying the contents of the example.
+
+Additional optional variable:
+
+```txt
+LOG_DIRECTORY=logs
+```
