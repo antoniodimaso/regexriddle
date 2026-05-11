@@ -14,7 +14,7 @@ import { RATE_LIMITS } from '../config/security.js';
 export const challengeRoutes = Router();
 
 challengeRoutes.get('/', asyncHandler(listChallenges));
-challengeRoutes.post('/', requireAuth, asyncHandler(createChallenge));
+challengeRoutes.post('/', requireAuth, rateLimit(RATE_LIMITS.createChallenge), asyncHandler(createChallenge));
 challengeRoutes.get('/:id', asyncHandler(getChallenge));
 challengeRoutes.post('/:id/attempts', requireAuth, rateLimit(RATE_LIMITS.attempt), asyncHandler(createAttempt));
 challengeRoutes.get('/:id/attempts/me', requireAuth, asyncHandler(getMyAttemptsForChallenge));

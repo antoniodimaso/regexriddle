@@ -10,12 +10,13 @@ REST API backend for **WEBTECH'S REGEXRIDDLE**.
 - Prisma
 - SQLite
 - bcrypt
-- express-session
+- express-session with Prisma-backed persistent sessions
 - helmet
 - zod
 - safe-regex2
 - worker_threads
 - multer
+- automatic session secret key-ring rotation
 
 ## Architecture
 
@@ -41,7 +42,7 @@ cd backend
 cp .env.example .env
 npm install
 npm run prisma:generate
-npm run prisma:migrate -- --name init
+npm run prisma:migrate
 npm run db:seed
 npm run dev
 ```
@@ -61,8 +62,9 @@ curl http://localhost:3000/api/health
 ## Demo users after seed
 
 ```txt
-alice@example.com / Password123!
-bob@example.com / Password123!
+ada@regexriddle.dev / Password123!
+linus@regexriddle.dev / Password123!
+grace@regexriddle.dev / Password123!
 ```
 
 ## Main endpoints
@@ -153,6 +155,48 @@ INTERNAL_SERVER_ERROR
 ```
 
 
+
+## Session security
+
+Sessions are not stored in Express' default `MemoryStore`. The backend persists them in the `Session` database table through a small Prisma-backed session store. Each row has an indexed `expiresAt` field, and expired sessions are removed periodically by a maintenance job. This means a normal backend restart does not automatically log out every user.
+
+Cookie security flags are centralized in `app.ts`:
+
+```txt
+httpOnly: true
+sameSite: lax
+secure: true in production, false in local HTTP development
+maxAge: 6 hours
+```
+
+The session expiry policy is fixed, not sliding: a login session lasts up to six hours from creation. This keeps the validity window predictable and makes key rotation easier to reason about.
+
+### Automatic session secret rotation
+
+Session cookie signing keys are stored in the `SessionSecretKey` database table as a persistent key ring. The backend keeps one `ACTIVE` key and can keep one or more `PREVIOUS` keys during their grace period.
+
+- The `ACTIVE` key signs new session cookies.
+- `PREVIOUS` keys validate cookies that were already issued before rotation.
+- Expired previous keys are marked as `RETIRED`.
+- A restart reloads the key ring from the database instead of generating a new key.
+
+By default, the backend rotates the active key every 30 days. When rotation happens, the old key remains valid for at least the six-hour session max age plus an operational buffer. The default grace is 8 hours.
+
+In a real production deployment, the same key-ring design should preferably be backed by a dedicated Secret Manager or Vault service instead of storing signing secrets directly in the application database. For this project, the database-backed implementation keeps the feature self-contained and demonstrable with the existing Prisma/SQLite stack.
+
+The relevant environment variables are:
+
+```txt
+SESSION_SECRET_ROTATION_ENABLED=true
+SESSION_SECRET_ROTATION_DAYS=30
+SESSION_SECRET_ROTATION_CHECK_MINUTES=60
+SESSION_SECRET_PREVIOUS_GRACE_HOURS=8
+SESSION_SECRET_MIN_BYTES=32
+SESSION_CLEANUP_INTERVAL_MINUTES=30
+```
+
+No static `SESSION_SECRET` fallback is used in production.
+
 ## Audit logging and server error logs
 
 The backend persists security-relevant audit events in the `AuditLog` database table.
@@ -167,6 +211,10 @@ USER_AVATAR_UPLOAD
 CHALLENGE_CREATE
 ATTEMPT_SUBMIT
 SYSTEM_INTERNAL_ERROR
+SESSION_SECRET_BOOTSTRAPPED
+SESSION_SECRET_ROTATED
+SESSION_SECRET_RETIRED
+SESSION_CLEANUP
 ```
 
 Audit records include request metadata such as request id, method, path, user id when available, user agent, hashed IP address, outcome and compact JSON metadata. Sensitive values such as passwords, session secrets, tokens and regex secret/control strings are not stored in audit metadata.
@@ -194,6 +242,8 @@ Regex execution is protected by:
 
 Avatar uploads are stored under `uploads/avatars`, exposed through `/uploads/...`, and ignored by Git.
 
+Rate limiting protects anonymous auth endpoints and authenticated high-impact endpoints such as attempt submission, challenge creation and avatar upload. Authenticated limits are keyed by user id when available, with IP fallback.
+
 ## Useful scripts
 
 ```bash
@@ -210,8 +260,14 @@ This project uses environment variables loaded from a local .env file.
 A template is provided in .env.example.
 Create your local .env file by copying the contents of the example.
 
-Additional optional variable:
+Important optional variables:
 
 ```txt
 LOG_DIRECTORY=logs
+SESSION_SECRET_ROTATION_ENABLED=true
+SESSION_SECRET_ROTATION_DAYS=30
+SESSION_SECRET_ROTATION_CHECK_MINUTES=60
+SESSION_SECRET_PREVIOUS_GRACE_HOURS=8
+SESSION_SECRET_MIN_BYTES=32
+SESSION_CLEANUP_INTERVAL_MINUTES=30
 ```

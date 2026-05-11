@@ -99,3 +99,25 @@ model AuditLog {
   @@index([requestId])
 }
 
+
+model Session {
+  id        String   @id
+  data      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
+}
+
+model SessionSecretKey {
+  id          String    @id @default(cuid())
+  secret      String
+  status      String
+  createdAt   DateTime  @default(now())
+  activatedAt DateTime
+  retireAfter DateTime?
+
+  @@index([status])
+  @@index([retireAfter])
+}

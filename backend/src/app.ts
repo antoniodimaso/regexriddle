@@ -8,6 +8,8 @@ import { SESSION_COOKIE_NAME, SESSION_MAX_AGE_MS } from './config/security.js';
 import { apiRoutes } from './routes/index.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import { requestContext } from './middlewares/requestContext.js';
+import { PrismaSessionStore } from './services/prismaSessionStore.js';
+import { sessionSecretService } from './services/sessionSecretService.js';
 
 export function createApp() {
   const app = express();
@@ -27,7 +29,8 @@ export function createApp() {
   app.use(
     session({
       name: SESSION_COOKIE_NAME,
-      secret: env.sessionSecret,
+      secret: sessionSecretService.getSecrets(),
+      store: new PrismaSessionStore(),
       resave: false,
       saveUninitialized: false,
       cookie: {

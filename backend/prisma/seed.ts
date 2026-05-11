@@ -72,6 +72,7 @@ async function createAttempt(input: {
 async function main() {
   console.log("Resetting database...");
 
+  await prisma.$executeRaw`DELETE FROM "Session"`;
   await prisma.attempt.deleteMany();
   await prisma.controlString.deleteMany();
   await prisma.challenge.deleteMany();
