@@ -5,13 +5,16 @@ import helmet from 'helmet';
 import { resolve } from 'node:path';
 import { env, isProduction } from './config/env.js';
 import { SESSION_COOKIE_NAME, SESSION_MAX_AGE_MS } from './config/security.js';
-import { apiRoutes } from './routes/index.js';
+import { apiRoutes } from './api-gateway/http.routes.js';
+import { registerAuditEventHandlers } from './modules/audit/audit.subscribers.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import { requestContext } from './middlewares/requestContext.js';
-import { PrismaSessionStore } from './services/prismaSessionStore.js';
-import { sessionSecretService } from './services/sessionSecretService.js';
+import { PrismaSessionStore } from './infrastructure/session/prismaSessionStore.js';
+import { sessionSecretService } from './infrastructure/session/sessionSecret.service.js';
 
 export function createApp() {
+  registerAuditEventHandlers();
+
   const app = express();
 
   app.disable('x-powered-by');

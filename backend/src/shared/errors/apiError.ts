@@ -1,0 +1,25 @@
+export type ApiErrorCode =
+  | 'API_ERROR'
+  | 'AUTH_REQUIRED'
+  | 'INVALID_CREDENTIALS'
+  | 'NOT_FOUND'
+  | 'RATE_LIMITED'
+  | 'RESOURCE_ALREADY_EXISTS'
+  | 'UPLOAD_ERROR'
+  | 'CHALLENGE_NOT_FOUND'
+  | 'CANNOT_SOLVE_OWN_CHALLENGE'
+  | 'CHALLENGE_ALREADY_SOLVED'
+  | 'REGEX_VALIDATION_ERROR';
+
+export class ApiError extends Error {
+  public readonly statusCode: number;
+  public readonly code: ApiErrorCode;
+  public readonly details?: unknown;
+
+  constructor(statusCode: number, message: string, code: ApiErrorCode = 'API_ERROR', details?: unknown) {
+    super(message);
+    this.statusCode = statusCode;
+    this.code = code;
+    this.details = details;
+  }
+}

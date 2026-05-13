@@ -1,19 +1,15 @@
 import { apiRequest } from "./client";
 import type { Attempt, AttemptPayload, AttemptResponse, Challenge, CreateChallengePayload } from "../types/challenge";
 
-function unwrapChallengeList(data: { challenges?: Challenge[]; items?: Challenge[] }): Challenge[] {
-  return data.challenges ?? data.items ?? [];
-}
-
 export const challengeApi = {
   async listChallenges() {
-    const data = await apiRequest<{ challenges?: Challenge[]; items?: Challenge[] }>("/challenges");
-    return unwrapChallengeList(data);
+    const data = await apiRequest<{ challenges: Challenge[] }>("/challenges");
+    return data.challenges;
   },
 
   async getChallenge(id: string) {
-    const data = await apiRequest<{ challenge?: Challenge } | Challenge>(`/challenges/${id}`);
-    return "challenge" in data && data.challenge ? data.challenge : (data as Challenge);
+    const data = await apiRequest<{ challenge: Challenge }>(`/challenges/${id}`);
+    return data.challenge;
   },
 
   createChallenge(payload: CreateChallengePayload) {
@@ -31,7 +27,7 @@ export const challengeApi = {
   },
 
   async getMyAttempts(challengeId: string) {
-    const data = await apiRequest<{ attempts?: Attempt[]; items?: Attempt[] }>(`/challenges/${challengeId}/attempts/me`);
-    return data.attempts ?? data.items ?? [];
+    const data = await apiRequest<{ attempts: Attempt[] }>(`/challenges/${challengeId}/attempts/me`);
+    return data.attempts;
   }
 };

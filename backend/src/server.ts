@@ -1,9 +1,12 @@
 import { createApp } from './app.js';
 import { env } from './config/env.js';
-import { prisma } from './config/prisma.js';
-import { startSessionMaintenanceJobs } from './services/sessionMaintenanceService.js';
-import { logSessionSecretStartupFailure, sessionSecretService } from './services/sessionSecretService.js';
-import { logError } from './utils/logger.js';
+import { prisma } from './infrastructure/prisma/client.js';
+import { registerAuditEventHandlers } from './modules/audit/audit.subscribers.js';
+import { startSessionMaintenanceJobs } from './infrastructure/session/sessionMaintenance.service.js';
+import { logSessionSecretStartupFailure, sessionSecretService } from './infrastructure/session/sessionSecret.service.js';
+import { logError } from './shared/logging/logger.js';
+
+registerAuditEventHandlers();
 
 try {
   await sessionSecretService.initialize();

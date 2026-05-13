@@ -29,12 +29,12 @@ export function LeaderboardTable({
         </thead>
         <tbody>
           {entries.map((entry, index) => {
-            const username = entry.username ?? entry.user?.username ?? "unknown";
+            const username = entry.user.username;
             const isCurrent = currentUsername && username === currentUsername;
 
             return (
-              <tr key={`${username}-${entry.userId ?? index}`} className={isCurrent ? styles.current : ""}>
-                <td>{isCurrent ? "→" : entry.rank ?? index + 1}</td>
+              <tr key={entry.user.id} className={isCurrent ? styles.current : ""}>
+                <td>{isCurrent ? "→" : index + 1}</td>
                 <td>{username}</td>
                 <td>{compactNumber(entry.solvedCount)}</td>
                 <td>{compactNumber(entry.averageAttempts)}</td>

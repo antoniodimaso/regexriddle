@@ -4,15 +4,8 @@ import { Badge } from "../common/Badge";
 import { ChallengeExamples } from "./ChallengeExamples";
 import styles from "./ChallengeCard.module.css";
 
-function getDifficultyTone(difficulty?: string | null) {
-  if (difficulty === "EASY") return "success";
-  if (difficulty === "HARD") return "danger";
-  if (difficulty === "MEDIUM") return "warning";
-  return "neutral";
-}
-
 export function ChallengeCard({ challenge }: { challenge: Challenge }) {
-  const author = challenge.author?.username ?? challenge.authorUsername ?? "unknown";
+  const author = challenge.author?.username ?? "unknown";
 
   return (
     <article className={styles.card}>
@@ -22,8 +15,8 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
           <h3>{challenge.title}</h3>
         </div>
 
-        <Badge tone={getDifficultyTone(challenge.difficulty)}>
-          {challenge.difficulty ?? "riddle"}
+        <Badge tone={challenge.solvedByMe ? "success" : "neutral"}>
+          {challenge.solvedByMe ? "solved" : "riddle"}
         </Badge>
       </header>
 

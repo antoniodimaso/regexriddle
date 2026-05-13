@@ -1,0 +1,61 @@
+import type { Express } from 'express';
+import { storeAvatarFile } from '../../infrastructure/storage/avatarStorage.js';
+import { commandSucceeded } from '../../shared/application/commandResult.js';
+import {
+  createUser,
+  findUserById,
+  findUserByLogin,
+  updateUserAvatar,
+  updateUserProfile
+} from './users.repository.js';
+import { USER_AVATAR_UPLOADED, USER_PROFILE_UPDATED } from './users.events.js';
+
+export async function registerCredentialsUser(input: { username: string; email: string; passwordHash: string }) {
+  return createUser(input);
+}
+
+export async function getUserForAuthentication(emailOrUsername: string) {
+  const normalizedLogin = emailOrUsername.toLowerCase();
+  return findUserByLogin(emailOrUsername, normalizedLogin);
+}
+
+export async function getPublicUserById(userId: string) {
+  return findUserById(userId);
+}
+
+export async function updateOwnProfile(userId: string, input: { username?: string }) {
+  const user = await updateUserProfile(userId, input);
+
+  return commandSucceeded(user, [
+    {
+      type: USER_PROFILE_UPDATED,
+      payload: {
+        userId,
+        usernameChanged: input.username !== undefined
+      }
+    }
+  ]);
+}
+
+export async function uploadOwnAvatar(userId: string, file: Express.Multer.File) {
+  const storedAvatar = await storeAvatarFile(userId, file);
+  const user = await updateUserAvatar(userId, storedAvatar.avatarUrl);
+
+  return commandSucceeded(
+    { user, avatarUrl: storedAvatar.avatarUrl },
+    [
+      {
+        type: USER_AVATAR_UPLOADED,
+        payload: {
+          userId,
+          avatarUrl: storedAvatar.avatarUrl,
+          declaredMimeType: file.mimetype,
+          detectedMimeType: storedAvatar.detectedMimeType,
+          storedMimeType: storedAvatar.storedMimeType,
+          sizeBytes: file.size,
+          storedSizeBytes: storedAvatar.storedSizeBytes
+        }
+      }
+    ]
+  );
+}

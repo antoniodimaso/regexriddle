@@ -66,7 +66,7 @@ export function ProfilePage() {
     setIsSaving(true);
 
     try {
-      await updateProfile({ username, email });
+      await updateProfile({ username });
       setSuccess("Profile updated.");
     } catch (err) {
       setError(toUserMessage(err));
@@ -98,8 +98,9 @@ export function ProfilePage() {
               name="email"
               type="email"
               value={email}
-              onChange={(event) => setEmail(event.currentTarget.value)}
-              required
+              readOnly
+              disabled
+              hint="Email changes are disabled in this version. They should be enabled only after adding email verification for address changes."
             />
 
             <Button type="submit" disabled={isSaving}>
@@ -117,10 +118,10 @@ export function ProfilePage() {
             variant="stats"
             items={[
               { label: "Created challenges", value: compactNumber(stats?.createdChallenges) },
-              { label: "Solved challenges", value: compactNumber(stats?.solvedChallenges) },
+              { label: "Solved challenges", value: compactNumber(stats?.solvedCount) },
               { label: "Total attempts", value: compactNumber(stats?.totalAttempts) },
-              { label: "Average attempts", value: compactNumber(stats?.averageAttempts) },
-              { label: "Rank", value: stats?.rank ? `#${stats.rank}` : "—" }
+              { label: "Average attempts per solved", value: compactNumber(stats?.averageAttemptsPerSolved) },
+              { label: "Failed attempts", value: compactNumber(stats?.failedAttempts) }
             ]}
           />
         ) : null}

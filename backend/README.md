@@ -20,20 +20,42 @@ REST API backend for **WEBTECH'S REGEXRIDDLE**.
 
 ## Architecture
 
-The backend is structured as a modular monolith organized in layers:
+The backend is a pragmatic modular monolith with a dedicated API Gateway / HTTP Composition Layer.
+The internal business capabilities live under `src/modules`, while HTTP routing, REST DTOs and frontend-oriented query composition live under `src/api-gateway`.
 
 ```txt
-routes        HTTP endpoint declarations
-controllers   HTTP request/response handling
-services      application and domain logic
-repositories  database access through Prisma
-serializers   stable API response DTOs
-validators    input validation with Zod
-middlewares   auth, rate limit, upload and error handling
-workers       isolated regex execution
-config        centralized limits/security settings
+src/
+  api-gateway/
+    http.routes.ts       REST routes mounted by Express
+    controllers/         HTTP controllers and session handling
+    composers/           DTO composition across module public APIs
+    dto/                 REST response mappers consumed by the SPA
+
+  modules/
+    auth/                registration, login, logout and current-user lookup
+    users/               profile update and local avatar upload
+    challenges/          challenge creation and challenge-owned reads
+    attempts/            attempt submission and attempt-owned reads
+    leaderboard/         ranking and authenticated user statistics
+    regex/               regex policy, worker-thread execution and evaluation
+    audit/               audit persistence and event subscribers
+
+  infrastructure/
+    events/              in-process application event bus
+    prisma/              Prisma client
+    session/             Prisma-backed session store and session secret rotation
+    storage/             local avatar file storage and binary signature validation
+
+  shared/                common errors, HTTP helpers, logging and validation
+  middlewares/           framework-level Express middleware
+  config/                centralized limits/security settings
 ```
-The frontend only depends on the API contract.
+
+Modules do not expose controllers, routes or frontend DTOs. They expose explicit `*.public.ts` contracts. The API Gateway calls those contracts and composes REST responses, so modules do not need to know which frontend view consumes their data. For example, challenge list/detail responses are composed in `api-gateway/composers/challenge.composer.ts` by combining `challengesPublicApi` and `attemptsPublicApi`.
+
+Cross-cutting consequences use the in-process event bus. Successful commands publish domain events such as `auth.logged_in`, `challenge.created` and `attempt.submitted`. The audit module subscribes to those domain events and persists audit rows. Failure/system paths publish `audit.log.requested` directly.
+
+Immediate business dependencies remain synchronous through public module contracts when an operation cannot be eventually consistent, such as `attempts -> challenges` for hidden control strings or `challenges -> regex` for regex validation.
 
 ## Setup
 
@@ -86,6 +108,8 @@ GET    /api/users/me/stats
 PATCH  /api/users/me
 POST   /api/users/me/avatar
 ```
+
+`PATCH /api/users/me` updates the username only. Avatar changes go through the dedicated multipart upload endpoint, and arbitrary external `avatarUrl` updates are intentionally not accepted by the profile schema. Email address changes are intentionally disabled in this version because a safe email-change flow should include email verification.
 
 `POST /api/users/me/avatar` expects `multipart/form-data` with a file field named `avatar`.
 The following are the allowed image types: jpeg, png, webp, gif.
@@ -144,15 +168,25 @@ Errors use a response template:
 }
 ```
 
-The most common error codes are:
+The most common error codes are intentionally compact and stable:
 
 ```txt
 VALIDATION_ERROR
+AUTH_REQUIRED
+INVALID_CREDENTIALS
+RATE_LIMITED
 RESOURCE_ALREADY_EXISTS
 UPLOAD_ERROR
+CHALLENGE_NOT_FOUND
+CANNOT_SOLVE_OWN_CHALLENGE
+CHALLENGE_ALREADY_SOLVED
+REGEX_VALIDATION_ERROR
+NOT_FOUND
 API_ERROR
 INTERNAL_SERVER_ERROR
 ```
+
+`API_ERROR` remains the fallback for generic application errors, while the specific codes above are reserved for flows where the frontend needs to show a clear user-facing message.
 
 
 
@@ -240,7 +274,7 @@ Regex execution is protected by:
 - `safe-regex2` static safety check;
 - execution inside `worker_threads` with timeout.
 
-Avatar uploads are stored under `uploads/avatars`, exposed through `/uploads/...`, and ignored by Git.
+Avatar uploads are stored under `uploads/avatars`, exposed through `/uploads/...`, and ignored by Git. The upload flow first applies a MIME allow-list at middleware level and then validates the real binary signature before writing the file to disk.
 
 Rate limiting protects anonymous auth endpoints and authenticated high-impact endpoints such as attempt submission, challenge creation and avatar upload. Authenticated limits are keyed by user id when available, with IP fallback.
 

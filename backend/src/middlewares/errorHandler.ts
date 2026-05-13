@@ -1,10 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
-import { Prisma } from '@prisma/client';
 import multer from 'multer';
 import { ZodError } from 'zod';
-import { auditEvent } from '../services/auditService.js';
-import { ApiError } from '../utils/apiError.js';
-import { logError } from '../utils/logger.js';
+import { publishAuditLog } from '../modules/audit/audit.public.js';
+import { ApiError } from '../shared/errors/apiError.js';
+import { logError } from '../shared/logging/logger.js';
 
 function sendError(res: Response, statusCode: number, message: string, code: string, details?: unknown) {
   return res.status(statusCode).json({
@@ -16,10 +15,14 @@ function sendError(res: Response, statusCode: number, message: string, code: str
   });
 }
 
+function isPrismaKnownRequestError(err: unknown): err is { code: string; meta?: unknown } {
+  return typeof err === 'object' && err !== null && 'code' in err && typeof (err as { code?: unknown }).code === 'string';
+}
+
 function auditFailure(req: Request, statusCode: number, code: string) {
   if (statusCode < 500) return;
 
-  auditEvent({
+  publishAuditLog({
     req,
     action: 'SYSTEM_INTERNAL_ERROR',
     actorType: req.session?.userId ? 'user' : 'anonymous',
@@ -51,7 +54,7 @@ function logServerError(req: Request, err: unknown, statusCode: number, code: st
 }
 
 export function notFoundHandler(req: Request, _res: Response, next: NextFunction) {
-  next(new ApiError(404, `Route not found: ${req.method} ${req.originalUrl}`));
+  next(new ApiError(404, `Route not found: ${req.method} ${req.originalUrl}`, 'NOT_FOUND'));
 }
 
 export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction) {
@@ -63,16 +66,14 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     return sendError(res, 400, err.message, 'UPLOAD_ERROR', { field: err.field, code: err.code });
   }
 
-  if (err instanceof Prisma.PrismaClientKnownRequestError) {
-    if (err.code === 'P2002') {
-      return sendError(res, 409, 'Resource already exists', 'RESOURCE_ALREADY_EXISTS', err.meta);
-    }
+  if (isPrismaKnownRequestError(err) && err.code === 'P2002') {
+    return sendError(res, 409, 'Resource already exists', 'RESOURCE_ALREADY_EXISTS', err.meta);
   }
 
   if (err instanceof ApiError) {
-    logServerError(req, err, err.statusCode, 'API_ERROR');
-    auditFailure(req, err.statusCode, 'API_ERROR');
-    return sendError(res, err.statusCode, err.message, 'API_ERROR', err.details);
+    logServerError(req, err, err.statusCode, err.code);
+    auditFailure(req, err.statusCode, err.code);
+    return sendError(res, err.statusCode, err.message, err.code, err.details);
   }
 
   logServerError(req, err, 500, 'INTERNAL_SERVER_ERROR');

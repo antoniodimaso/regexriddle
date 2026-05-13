@@ -1,21 +1,15 @@
 import type { PublicUser } from "./auth";
 
-export type Difficulty = "EASY" | "MEDIUM" | "HARD";
-
 export type Challenge = {
   id: string;
   title: string;
   description?: string | null;
   positiveExample: string;
   negativeExample: string;
-  flags?: string | null;
-  difficulty?: Difficulty | string | null;
   author?: PublicUser | null;
-  authorUsername?: string | null;
   createdAt?: string;
   updatedAt?: string;
   solvedByMe?: boolean;
-  isSolvedByCurrentUser?: boolean;
   attemptsCount?: number;
 };
 

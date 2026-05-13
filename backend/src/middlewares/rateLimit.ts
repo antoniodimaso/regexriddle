@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { ApiError } from '../utils/apiError.js';
+import { ApiError } from '../shared/errors/apiError.js';
 
 type Bucket = {
   count: number;
@@ -51,7 +51,7 @@ export function rateLimit(options: RateLimitOptions) {
 
     if (current.count > options.maxRequests) {
       res.setHeader('Retry-After', Math.ceil((current.resetAt - now) / 1000).toString());
-      throw new ApiError(429, 'Too many requests. Try again later.');
+      throw new ApiError(429, 'Too many requests. Try again later.', 'RATE_LIMITED');
     }
 
     return next();

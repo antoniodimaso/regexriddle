@@ -12,6 +12,7 @@ The frontend is a Single Page Application that talks to the Express backend only
 - React Router
 - CSS Modules
 - Fetch API
+- Playwright E2E tests
 
 ## Project structure
 
@@ -78,6 +79,25 @@ npm run build
 npm run preview
 ```
 
+## End-to-End tests
+
+The project includes automatic Playwright End-to-End tests under `frontend/e2e/`.
+They cover public navigation, protected routes, registration/login, challenge creation, attempt submission, profile statistics and leaderboard rendering.
+
+Before the first run, install Playwright browsers once:
+
+```bash
+npx playwright install
+```
+
+Then run from the `frontend/` directory:
+
+```bash
+npm run test:e2e
+```
+
+The Playwright config starts the backend and frontend dev servers automatically. The backend command applies Prisma migrations with `prisma migrate deploy`, seeds demo data, and then starts the API. The tests assume the default local ports: backend `3000`, frontend `5173`.
+
 ## API contract used by the frontend
 
 The frontend expects the backend endpoints already defined for the project:
@@ -97,6 +117,7 @@ GET    /api/challenges/:id/attempts/me
 
 GET    /api/leaderboard
 GET    /api/users/me/stats
+PATCH  /api/users/me
 POST   /api/users/me/avatar
 ```
 
@@ -128,6 +149,8 @@ frontend/index.html
 frontend/tsconfig*.json
 frontend/vite.config.ts
 frontend/src/
+frontend/e2e/
+frontend/playwright.config.ts
 ```
 
 Do not commit:
@@ -137,3 +160,7 @@ frontend/node_modules/
 frontend/dist/
 frontend/.env
 ```
+
+## Profile editing
+
+The profile screen allows username and avatar updates. The email field is displayed as account information but is read-only in this version, because changing an email address should require an explicit email-verification flow.

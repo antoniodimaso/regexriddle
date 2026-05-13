@@ -83,6 +83,14 @@ export function toUserMessage(error: unknown): string {
         return "You already solved this challenge.";
       case "CANNOT_SOLVE_OWN_CHALLENGE":
         return "You cannot solve your own challenge.";
+      case "CHALLENGE_NOT_FOUND":
+        return "Challenge not found.";
+      case "INVALID_CREDENTIALS":
+        return "Invalid email, username or password.";
+      case "UPLOAD_ERROR":
+        return "The uploaded file is not valid.";
+      case "REGEX_VALIDATION_ERROR":
+        return error.message;
       default:
         return error.message;
     }

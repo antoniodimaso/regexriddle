@@ -87,7 +87,7 @@ export function ChallengeDetailPage() {
     return <Alert tone="danger">Challenge not found.</Alert>;
   }
 
-  const author = challenge.author?.username ?? challenge.authorUsername ?? "unknown";
+  const author = challenge.author?.username ?? "unknown";
 
   return (
     <PageStack>
@@ -104,7 +104,7 @@ export function ChallengeDetailPage() {
                 </p>
               </div>
 
-              <Badge tone="warning">{challenge.difficulty ?? "riddle"}</Badge>
+              <Badge tone={challenge.solvedByMe ? "success" : "neutral"}>{challenge.solvedByMe ? "solved" : "riddle"}</Badge>
             </div>
 
             {challenge.description ? <p className={styles.description}>{challenge.description}</p> : null}
@@ -119,7 +119,6 @@ export function ChallengeDetailPage() {
             <DescriptionList
               items={[
                 { label: "Created", value: formatDate(challenge.createdAt) },
-                { label: "Flags", value: challenge.flags || "none" },
                 { label: "Hidden answer", value: "protected" }
               ]}
             />

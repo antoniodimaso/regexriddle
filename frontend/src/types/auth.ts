@@ -20,7 +20,6 @@ export type RegisterPayload = {
 
 export type UpdateProfilePayload = {
   username?: string;
-  email?: string;
 };
 
 export type AuthResponse = {
