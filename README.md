@@ -133,6 +133,6 @@ The archive is designed to include source files and dependency descriptors only.
 - Secret regexes and hidden control strings are never exposed by public challenge endpoints.
 - Audit events are persisted in the database. Server errors are written as JSON Lines logs with request identifiers.
 - Email changes are intentionally disabled until an email-verification flow is added.
-- Profile updates no longer accept arbitrary external avatar URLs; avatars are updated through validated local uploads. Uploaded avatars are signature-checked, decoded, resized and re-encoded server-side as WebP before being stored.
+- Profile updates no longer accept arbitrary external avatar URLs; avatars are updated through validated local uploads. Uploaded avatars are signature-checked, decoded, resized and re-encoded server-side as WebP before being stored. Replacement uploads delete the previous local avatar file, and the frontend renders only local `/uploads/avatars/...` assets instead of arbitrary external or `data:` URLs.
 - The backend uses an API Gateway / HTTP Composition Layer for REST DTOs, public module contracts for synchronous collaboration, command results for domain-generated application events, and event-based side effects for audit/event consequences.
 - The frontend includes 12 Playwright End-to-End tests under `frontend/e2e/`.

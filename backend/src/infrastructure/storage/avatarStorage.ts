@@ -1,7 +1,7 @@
 import type { Express } from 'express';
 import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { mkdir, unlink, writeFile } from 'node:fs/promises';
+import { basename, join } from 'node:path';
 import { ALLOWED_AVATAR_MIME_TYPES, AVATAR_UPLOAD_DIR } from '../../config/limits.js';
 import { ApiError } from '../../shared/errors/apiError.js';
 import {
@@ -57,4 +57,32 @@ export async function storeAvatarFile(userId: string, file: Express.Multer.File)
     storedMimeType: SANITIZED_AVATAR_MIME_TYPE,
     storedSizeBytes: sanitizedBuffer.byteLength
   };
+}
+
+function getStoredAvatarAbsolutePath(avatarUrl?: string | null): string | null {
+  if (!avatarUrl) return null;
+
+  const expectedPrefix = `/${AVATAR_UPLOAD_DIR}/`;
+  if (!avatarUrl.startsWith(expectedPrefix)) return null;
+
+  const filename = basename(avatarUrl);
+  if (!filename || filename !== avatarUrl.slice(expectedPrefix.length)) return null;
+  if (!filename.endsWith(SANITIZED_AVATAR_EXTENSION)) return null;
+
+  return join(process.cwd(), AVATAR_UPLOAD_DIR, filename);
+}
+
+export async function deleteStoredAvatarFile(avatarUrl?: string | null, replacementAvatarUrl?: string | null): Promise<void> {
+  if (!avatarUrl || avatarUrl === replacementAvatarUrl) return;
+
+  const absolutePath = getStoredAvatarAbsolutePath(avatarUrl);
+  if (!absolutePath) return;
+
+  try {
+    await unlink(absolutePath);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      throw error;
+    }
+  }
 }

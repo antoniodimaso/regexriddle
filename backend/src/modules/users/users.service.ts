@@ -1,6 +1,7 @@
 import type { Express } from 'express';
-import { storeAvatarFile } from '../../infrastructure/storage/avatarStorage.js';
+import { deleteStoredAvatarFile, storeAvatarFile } from '../../infrastructure/storage/avatarStorage.js';
 import { commandSucceeded } from '../../shared/application/commandResult.js';
+import { logError } from '../../shared/logging/logger.js';
 import {
   createUser,
   findUserById,
@@ -38,8 +39,23 @@ export async function updateOwnProfile(userId: string, input: { username?: strin
 }
 
 export async function uploadOwnAvatar(userId: string, file: Express.Multer.File) {
+  const previousUser = await findUserById(userId);
+  const previousAvatarUrl = previousUser?.avatarUrl ?? null;
+
   const storedAvatar = await storeAvatarFile(userId, file);
   const user = await updateUserAvatar(userId, storedAvatar.avatarUrl);
+
+  try {
+    await deleteStoredAvatarFile(previousAvatarUrl, storedAvatar.avatarUrl);
+  } catch (error) {
+    logError({
+      message: 'Failed to delete previous avatar file after avatar upload',
+      error,
+      severity: 'warn',
+      source: 'users.uploadOwnAvatar',
+      metadata: { userId, previousAvatarUrl }
+    });
+  }
 
   return commandSucceeded(
     { user, avatarUrl: storedAvatar.avatarUrl },

@@ -37,6 +37,15 @@ const initialState: FormState = {
   negativeControls: ""
 };
 
+function hasDuplicates(values: string[]): boolean {
+  return new Set(values).size !== values.length;
+}
+
+function hasOverlap(leftValues: string[], rightValues: string[]): boolean {
+  const leftSet = new Set(leftValues);
+  return rightValues.some((value) => leftSet.has(value));
+}
+
 export function ChallengeForm() {
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
@@ -60,6 +69,11 @@ export function ChallengeForm() {
 
     if (positiveControls.length === 0 || negativeControls.length === 0) {
       setError("Add at least one accepted and one rejected secret example.");
+      return;
+    }
+
+    if (hasDuplicates(positiveControls) || hasDuplicates(negativeControls) || hasOverlap(positiveControls, negativeControls)) {
+      setError("Secret control strings must be unique and cannot appear in both accepted and rejected examples.");
       return;
     }
 

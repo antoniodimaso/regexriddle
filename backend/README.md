@@ -112,7 +112,7 @@ POST   /api/users/me/avatar
 `PATCH /api/users/me` updates the username only. Avatar changes go through the dedicated multipart upload endpoint, and arbitrary external `avatarUrl` updates are intentionally not accepted by the profile schema. Email address changes are intentionally disabled in this version because a safe email-change flow should include email verification.
 
 `POST /api/users/me/avatar` expects `multipart/form-data` with a file field named `avatar`.
-The following are the allowed image types: jpeg, png, webp, gif.
+The following are the allowed image types: jpeg, png, webp. Uploaded avatars are decoded, resized, re-encoded as local WebP files and, when a replacement succeeds, the previous local avatar file is deleted.
 
 ### Challenges
 

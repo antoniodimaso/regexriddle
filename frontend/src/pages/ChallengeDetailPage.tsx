@@ -73,6 +73,10 @@ export function ChallengeDetailPage() {
   function handleAttemptCreated(attempt: Attempt) {
     setLatestAttempt(attempt);
     setAttempts((currentAttempts) => [attempt, ...currentAttempts]);
+
+    if (attempt.isSolved) {
+      setChallenge((currentChallenge) => (currentChallenge ? { ...currentChallenge, solvedByMe: true } : currentChallenge));
+    }
   }
 
   if (isLoading) {
@@ -127,7 +131,11 @@ export function ChallengeDetailPage() {
 
         <div className={styles.sideColumn}>
           <TerminalPanel title="Solve this riddle">
-            <AttemptForm challengeId={id} onAttemptCreated={handleAttemptCreated} />
+            {challenge.solvedByMe ? (
+              <Alert tone="success">You already solved this challenge. Further attempts are disabled.</Alert>
+            ) : (
+              <AttemptForm challengeId={id} onAttemptCreated={handleAttemptCreated} />
+            )}
           </TerminalPanel>
 
           {latestAttempt ? (

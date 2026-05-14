@@ -9,6 +9,29 @@ import {
 } from './challenges.repository.js';
 import { CHALLENGE_CREATED } from './challenges.events.js';
 
+function hasDuplicates(values: string[]): boolean {
+  return new Set(values).size !== values.length;
+}
+
+function hasOverlap(leftValues: string[], rightValues: string[]): boolean {
+  const leftSet = new Set(leftValues);
+  return rightValues.some((value) => leftSet.has(value));
+}
+
+function assertUniqueControlStrings(input: { positiveControls: string[]; negativeControls: string[] }) {
+  if (
+    hasDuplicates(input.positiveControls) ||
+    hasDuplicates(input.negativeControls) ||
+    hasOverlap(input.positiveControls, input.negativeControls)
+  ) {
+    throw new ApiError(
+      400,
+      'Control strings must be unique and cannot appear in both positive and negative controls',
+      'REGEX_VALIDATION_ERROR'
+    );
+  }
+}
+
 export async function createChallengeForAuthor(
   authorId: string,
   input: {
@@ -25,6 +48,8 @@ export async function createChallengeForAuthor(
   if (input.positiveControls.length === 0 || input.negativeControls.length === 0) {
     throw new ApiError(400, 'At least one positive and one negative control string are required', 'REGEX_VALIDATION_ERROR');
   }
+
+  assertUniqueControlStrings(input);
 
   await assertChallengeConsistency(input);
 

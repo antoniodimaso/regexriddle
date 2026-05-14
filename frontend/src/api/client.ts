@@ -63,11 +63,18 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   return data as T;
 }
 
+const API_LOCAL_ASSET_PREFIX = "/uploads/avatars/";
+
 export function getApiAssetUrl(path?: string | null): string | null {
   if (!path) return null;
-  if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("data:")) return path;
+
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  if (!normalizedPath.startsWith(API_LOCAL_ASSET_PREFIX)) {
+    return null;
+  }
+
   const apiRoot = API_BASE_URL.replace(/\/api$/, "");
-  return `${apiRoot}${path.startsWith("/") ? path : `/${path}`}`;
+  return `${apiRoot}${normalizedPath}`;
 }
 
 export function toUserMessage(error: unknown): string {
