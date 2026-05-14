@@ -24,13 +24,13 @@ apiRoutes.get('/auth/me', asyncHandler(me));
 // Backward-compatible alias kept for existing frontend/client calls.
 apiRoutes.patch('/auth/me', requireAuth, asyncHandler(updateProfile));
 
-apiRoutes.get('/challenges', asyncHandler(listChallenges));
+apiRoutes.get('/challenges', requireAuth, asyncHandler(listChallenges));
 apiRoutes.post('/challenges', requireAuth, rateLimit(RATE_LIMITS.createChallenge), asyncHandler(createChallenge));
-apiRoutes.get('/challenges/:id', asyncHandler(getChallenge));
+apiRoutes.get('/challenges/:id', requireAuth, asyncHandler(getChallenge));
 apiRoutes.post('/challenges/:id/attempts', requireAuth, rateLimit(RATE_LIMITS.attempt), asyncHandler(createAttempt));
 apiRoutes.get('/challenges/:id/attempts/me', requireAuth, asyncHandler(getMyAttemptsForChallenge));
 
-apiRoutes.get('/leaderboard', asyncHandler(getLeaderboard));
+apiRoutes.get('/leaderboard', requireAuth, asyncHandler(getLeaderboard));
 apiRoutes.get('/users/me/stats', requireAuth, asyncHandler(getMyStats));
 apiRoutes.patch('/users/me', requireAuth, asyncHandler(updateProfile));
 apiRoutes.post(

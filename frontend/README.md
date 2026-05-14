@@ -107,18 +107,18 @@ POST   /api/auth/register
 POST   /api/auth/login
 POST   /api/auth/logout
 GET    /api/auth/me
-PATCH  /api/auth/me
+PATCH  /api/auth/me                     auth required
 
-GET    /api/challenges
-POST   /api/challenges
-GET    /api/challenges/:id
-POST   /api/challenges/:id/attempts
-GET    /api/challenges/:id/attempts/me
+GET    /api/challenges                    auth required
+POST   /api/challenges                    auth required
+GET    /api/challenges/:id                auth required
+POST   /api/challenges/:id/attempts       auth required
+GET    /api/challenges/:id/attempts/me    auth required
 
-GET    /api/leaderboard
-GET    /api/users/me/stats
-PATCH  /api/users/me
-POST   /api/users/me/avatar
+GET    /api/leaderboard                   auth required
+GET    /api/users/me/stats                auth required
+PATCH  /api/users/me                      auth required
+POST   /api/users/me/avatar               auth required
 ```
 
 All normal data exchange uses JSON. Avatar upload uses `multipart/form-data`, then receives JSON back.

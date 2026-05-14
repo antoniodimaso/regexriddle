@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 const password = 'Password123!';
+const backendApiUrl = process.env.E2E_BACKEND_API_URL ?? 'http://127.0.0.1:3000/api';
 
 function uniqueUser(prefix: string) {
   const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -64,7 +65,13 @@ test('2. explains the game and supported regex flags', async ({ page }) => {
   await expect(page.getByText('case-insensitive matching')).toBeVisible();
 });
 
-test('3. redirects an anonymous user from protected challenges to login', async ({ page }) => {
+test('3. blocks anonymous access to protected challenge areas and APIs', async ({ page, request }) => {
+  const challengesResponse = await request.get(`${backendApiUrl}/challenges`);
+  const leaderboardResponse = await request.get(`${backendApiUrl}/leaderboard`);
+
+  expect(challengesResponse.status()).toBe(401);
+  expect(leaderboardResponse.status()).toBe(401);
+
   await page.goto('/challenges');
 
   await expect(page).toHaveURL(/\/login/);

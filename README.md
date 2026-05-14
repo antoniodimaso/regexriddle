@@ -130,7 +130,7 @@ The archive is designed to include source files and dependency descriptors only.
 - Sessions are persisted in the database instead of Express MemoryStore.
 - Session signing keys are managed through a database-backed key ring with rotation.
 - Regex execution is validated, statically checked, length-limited and executed inside worker threads with timeout protection.
-- Secret regexes and hidden control strings are never exposed by public challenge endpoints.
+- Secret regexes and hidden control strings are never exposed by challenge endpoints; challenge browsing, challenge details and leaderboard APIs require an authenticated session, matching the protected SPA routes.
 - Audit events are persisted in the database. Server errors are written as JSON Lines logs with request identifiers.
 - Email changes are intentionally disabled until an email-verification flow is added.
 - Profile updates no longer accept arbitrary external avatar URLs; avatars are updated through validated local uploads. Uploaded avatars are signature-checked, decoded, resized and re-encoded server-side as WebP before being stored. Replacement uploads delete the previous local avatar file, and the frontend renders only local `/uploads/avatars/...` assets instead of arbitrary external or `data:` URLs.

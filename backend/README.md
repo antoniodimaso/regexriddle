@@ -98,15 +98,15 @@ POST   /api/auth/register
 POST   /api/auth/login
 POST   /api/auth/logout
 GET    /api/auth/me
-PATCH  /api/auth/me
+PATCH  /api/auth/me                     auth required
 ```
 
 ### Users
 
 ```txt
-GET    /api/users/me/stats
-PATCH  /api/users/me
-POST   /api/users/me/avatar
+GET    /api/users/me/stats           auth required
+PATCH  /api/users/me                 auth required
+POST   /api/users/me/avatar          auth required
 ```
 
 `PATCH /api/users/me` updates the username only. Avatar changes go through the dedicated multipart upload endpoint, and arbitrary external `avatarUrl` updates are intentionally not accepted by the profile schema. Email address changes are intentionally disabled in this version because a safe email-change flow should include email verification.
@@ -117,17 +117,17 @@ The following are the allowed image types: jpeg, png, webp. Uploaded avatars are
 ### Challenges
 
 ```txt
-GET    /api/challenges
-POST   /api/challenges
-GET    /api/challenges/:id
-POST   /api/challenges/:id/attempts
-GET    /api/challenges/:id/attempts/me
+GET    /api/challenges                    auth required
+POST   /api/challenges                    auth required
+GET    /api/challenges/:id                auth required
+POST   /api/challenges/:id/attempts       auth required
+GET    /api/challenges/:id/attempts/me    auth required
 ```
 
 ### Leaderboard
 
 ```txt
-GET    /api/leaderboard
+GET    /api/leaderboard                   auth required
 ```
 
 ## Challenge creation payload
