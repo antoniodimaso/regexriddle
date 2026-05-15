@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 const password = 'Password123!';
-const backendApiUrl = process.env.E2E_BACKEND_API_URL ?? 'http://127.0.0.1:3000/api';
+const backendApiUrl = process.env.E2E_BACKEND_API_URL ?? 'http://localhost:3000/api';
 
 function uniqueUser(prefix: string) {
   const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -54,7 +54,7 @@ test('1. renders the public landing page', async ({ page }) => {
   await page.goto('/');
 
   await expect(page.getByRole('heading', { name: /Sharpen your skills/i })).toBeVisible();
-  await expect(page.getByRole('link', { name: /How it works/i })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: /\[ HOW IT WORKS \]/i })).toBeVisible();
 });
 
 test('2. explains the game and supported regex flags', async ({ page }) => {
@@ -75,7 +75,7 @@ test('3. blocks anonymous access to protected challenge areas and APIs', async (
   await page.goto('/challenges');
 
   await expect(page).toHaveURL(/\/login/);
-  await expect(page.getByText('Login')).toBeVisible();
+  await expect(page.getByLabel('Email or username')).toBeVisible();
 });
 
 test('4. registers a new user and shows authenticated navigation', async ({ page }) => {

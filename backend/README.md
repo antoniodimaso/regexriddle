@@ -19,7 +19,7 @@ Then proceed with the following setup (Windows/linux/mac users):
 ```bash
 npm install
 npm run prisma:generate
-npm run prisma:migrate
+npm run prisma:migrate:deploy
 npm run db:seed
 npm run dev
 ```
@@ -34,7 +34,6 @@ To check whether it's running or not, go to http://localhost:3000/api/health
 npm run dev                               # start the backend server
 npm run build                             # compile TypeScript
 npm run start                             # run the compiled backend
-npm run prisma:migrate                    # create/apply local Prisma migrations
 npm run prisma:migrate:deploy             # apply existing migrations, used by E2E tests
 npm run db:seed                           # recreate demo data
 npm run prisma:studio                     # open Prisma Studio

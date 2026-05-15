@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const frontendUrl = process.env.E2E_FRONTEND_URL ?? 'http://127.0.0.1:5173';
-const backendHealthUrl = process.env.E2E_BACKEND_HEALTH_URL ?? 'http://127.0.0.1:3000/api/health';
+const frontendUrl = process.env.E2E_FRONTEND_URL ?? 'http://localhost:5173';
+const backendHealthUrl = process.env.E2E_BACKEND_HEALTH_URL ?? 'http://localhost:3000/api/health';
 
 export default defineConfig({
   testDir: './e2e',
@@ -19,7 +19,7 @@ export default defineConfig({
       timeout: 120_000
     },
     {
-      command: 'npm run dev -- --host 127.0.0.1',
+      command: 'npm run dev -- --host localhost',
       url: frontendUrl,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000

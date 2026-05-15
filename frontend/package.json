@@ -8,8 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc -b",
-    "test:e2e": "playwright test",
-    "test:e2e:headed": "playwright test --headed"
+    "test:e2e": "node --disable-warning=DEP0205 ./node_modules/@playwright/test/cli.js test",
+    "test:e2e:headed": "node --disable-warning=DEP0205 ./node_modules/@playwright/test/cli.js test --headed"
   },
   "dependencies": {
     "react": "latest",
@@ -23,5 +23,8 @@
     "@vitejs/plugin-react": "latest",
     "typescript": "latest",
     "vite": "latest"
+  },
+  "engines": {
+    "node": ">=26 <27"
   }
 }

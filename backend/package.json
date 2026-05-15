@@ -14,30 +14,31 @@
     "db:seed": "tsx prisma/seed.ts",
     "prisma:migrate:deploy": "prisma migrate deploy"
   },
-
   "dependencies": {
     "@prisma/client": "^6.0.0",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
+    "dotenv": "^17.4.2",
     "express": "^5.0.1",
     "express-session": "^1.18.1",
     "helmet": "^8.0.0",
     "multer": "^2.1.1",
-    "safe-regex2": "^4.0.0",
+    "safe-regex2": "^5.1.1",
     "sharp": "^0.34.5",
-    "zod": "^3.24.1"
+    "zod": "^4.4.3"
   },
-
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
     "@types/express-session": "^1.18.0",
     "@types/multer": "^2.1.0",
-    "@types/node": "^22.10.2",
+    "@types/node": "^25.8.0",
     "prisma": "^6.0.0",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "tsx": "^4.22.0",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=26 <27"
   }
 }
