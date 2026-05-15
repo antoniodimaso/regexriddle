@@ -65,7 +65,7 @@ export function ChallengesPage() {
     <PageStack>
       <TerminalPanel title="Challenge index">
         <div className={styles.headerRow}>
-          <PageIntro description="Choose a challenge, study its clues, and infer the hidden rule to climb the ranking." />
+          <PageIntro description="Choose a challenge and get guessing!" />
           <LinkButton to="/create">Create challenge</LinkButton>
         </div>
       </TerminalPanel>
@@ -76,7 +76,7 @@ export function ChallengesPage() {
           <input
             value={query}
             onChange={(event) => setQuery(event.currentTarget.value)}
-            placeholder="search title or examples"
+            placeholder="search"
           />
         </label>
         <span>{filteredChallenges.length} challenge(s)</span>
@@ -85,8 +85,8 @@ export function ChallengesPage() {
       <LoadState isLoading={isLoading} error={error} loadingLabel="Loading challenges" />
 
       {!isLoading && !error && filteredChallenges.length === 0 ? (
-        <TerminalPanel title="Empty index">
-          <EmptyState>No riddles found. Create the first one and start the board.</EmptyState>
+        <TerminalPanel title="Empty board">
+          <EmptyState>No riddles found. Be the first to create one!</EmptyState>
         </TerminalPanel>
       ) : null}
 

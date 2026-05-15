@@ -15,11 +15,11 @@ export function HomePage() {
         <section className={styles.hero}>
           <AsciiLogo />
 
-          <h1>Sharpen your skills. Solve the riddle.</h1>
+          <h1>Sharpen your skills by solving some riddles!</h1>
 
           <p>
-            Each challenge hides a pattern. Use regular expressions to match the
-            correct strings and reject the wrong ones.
+            Each challenge hides a regex. Read the valid and invalid examples to understand the pattern and match the
+            hidden regex... or create your own challenge to share with the community!
           </p>
 
           <ActionRow align="center">

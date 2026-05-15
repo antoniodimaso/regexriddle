@@ -11,7 +11,7 @@ export function AppLayout() {
       </main>
       <footer className={styles.footer}>
         <span>© 2026 REGEXRIDDLE</span>
-        <span>Sharpen your skills. Solve the riddle.</span>
+        <span>A simple regex puzzle game.</span>
         <span>v1.0.0</span>
       </footer>
     </div>

@@ -1,7 +1,7 @@
 {
   "name": "regexriddle-backend",
   "version": "0.1.0",
-  "description": "REST API backend for WEBTECH'S REGEXRIDDLE",
+  "description": "REST API backend for REGEXRIDDLE",
   "type": "module",
   "main": "dist/src/server.js",
   "scripts": {
@@ -14,9 +14,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "prisma:migrate:deploy": "prisma migrate deploy"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
+
   "dependencies": {
     "@prisma/client": "^6.0.0",
     "bcrypt": "^6.0.0",
@@ -30,6 +28,7 @@
     "sharp": "^0.34.5",
     "zod": "^3.24.1"
   },
+
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
     "@types/cors": "^2.8.17",
