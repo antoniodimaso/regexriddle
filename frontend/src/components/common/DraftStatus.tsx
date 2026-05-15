@@ -21,7 +21,7 @@ export function DraftStatus({
   return (
     <div className={styles.draftStatus}>
       <span>
-        Draft restored{draftTime ? ` from ${draftTime}` : ""}. You can continue or clear it.
+        Draft restored${draftTime ? ` from ${draftTime}` : ""}. You can keep editing or clear it.
       </span>
 
       <Button type="button" variant="ghost" onClick={onClearDraft} disabled={disabled}>

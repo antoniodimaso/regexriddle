@@ -49,7 +49,7 @@ export function LeaderboardPage() {
       <LoadState isLoading={isLoading} error={error} loadingLabel="Loading leaderboard" />
 
       {!isLoading && !error ? (
-        <TerminalPanel title="Ranking table">
+        <TerminalPanel title="Leaderboard">
           <LeaderboardTable entries={entries} currentUsername={user?.username} />
         </TerminalPanel>
       ) : null}

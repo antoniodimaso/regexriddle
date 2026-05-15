@@ -4,9 +4,9 @@ import styles from "./HowItWorksPage.module.css";
 
 const steps = [
   ["1", "A creator builds a riddle by hiding a pattern and showing two clues: one string that matches it and one that does not."],
-  ["2", "The creator also prepares secret test cases. Players cannot see them but their regex will be checked against them."],
+  ["2", "The creator also prepares secret control strings. Players cannot see them but their regex attempt will be checked against them."],
   ["3", "Players study the clues and try to guess the hidden pattern by submitting regex attempts to get closer to the solution."],
-  ["4", "After each attempt players receive feedback. The riddle is solved when their regex passes every secret test case."]
+  ["4", "After each attempt players receive feedback. The riddle is solved when their regex passes every secret control string."]
 ];
 
 const regexRuleSections = [
@@ -195,8 +195,8 @@ export function HowItWorksPage() {
           </p>
 
           <p>
-            In REGEXRIDDLE you only write the pattern itself without wrapping slashes:
-            use <code>^[0-9]+$</code>, not <code>/^[0-9]+$/</code>.
+            In REGEXRIDDLE it has the following format:
+            <code>^[0-9]+$</code>, not <code>/^[0-9]+$/</code>.
           </p>
 
           <p>

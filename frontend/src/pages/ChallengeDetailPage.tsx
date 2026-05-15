@@ -31,7 +31,7 @@ export function ChallengeDetailPage() {
 
     async function loadChallengeDetails() {
       if (!id) {
-        setError("Challenge not found.");
+        setError("Riddle not found.");
         setIsLoading(false);
         return;
       }
@@ -80,7 +80,7 @@ export function ChallengeDetailPage() {
   }
 
   if (isLoading) {
-    return <Spinner label="Loading challenge" />;
+    return <Spinner label="Loading riddle" />;
   }
 
   if (error) {
@@ -88,7 +88,7 @@ export function ChallengeDetailPage() {
   }
 
   if (!challenge || !id) {
-    return <Alert tone="danger">Challenge not found.</Alert>;
+    return <Alert tone="danger">Riddle not found.</Alert>;
   }
 
   const author = challenge.author?.username ?? "unknown";
@@ -98,7 +98,7 @@ export function ChallengeDetailPage() {
       <BackLink to="/challenges">Back to challenges</BackLink>
 
       <div className={styles.layout}>
-        <TerminalPanel title="Challenge details">
+        <TerminalPanel title="Riddle details">
           <article className={styles.challengeInfo}>
             <div className={styles.titleRow}>
               <div>
@@ -123,16 +123,16 @@ export function ChallengeDetailPage() {
             <DescriptionList
               items={[
                 { label: "Created", value: formatDate(challenge.createdAt) },
-                { label: "Hidden answer", value: "protected" }
+                { label: "Secret regex", value: "hidden" }
               ]}
             />
           </article>
         </TerminalPanel>
 
         <div className={styles.sideColumn}>
-          <TerminalPanel title="Solve this riddle">
+          <TerminalPanel title="Submit solution">
             {challenge.solvedByMe ? (
-              <Alert tone="success">You already solved this challenge. Further attempts are disabled.</Alert>
+              <Alert tone="success">You have already solved this challenge.</Alert>
             ) : (
               <AttemptForm challengeId={id} onAttemptCreated={handleAttemptCreated} />
             )}

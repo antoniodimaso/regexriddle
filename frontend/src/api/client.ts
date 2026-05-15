@@ -83,7 +83,7 @@ export function toUserMessage(error: unknown): string {
       case "AUTH_REQUIRED":
         return "Please log in to continue.";
       case "VALIDATION_ERROR":
-        return "Please check the highlighted fields.";
+        return "Please check the form data and try again.";
       case "RATE_LIMITED":
         return "Too many requests. Try again later.";
       case "CHALLENGE_ALREADY_SOLVED":
@@ -95,7 +95,7 @@ export function toUserMessage(error: unknown): string {
       case "INVALID_CREDENTIALS":
         return "Invalid email, username or password.";
       case "UPLOAD_ERROR":
-        return "The uploaded file is not valid.";
+        return "The avatar file is not valid. Please upload a JPEG, PNG or WebP image.";
       case "REGEX_VALIDATION_ERROR":
         return error.message;
       default:

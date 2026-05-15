@@ -18,8 +18,8 @@ export function HomePage() {
           <h1>Sharpen your skills by solving some riddles!</h1>
 
           <p>
-            Each challenge hides a regex. Read the valid and invalid examples to understand the pattern and match the
-            hidden regex... or create your own challenge to share with the community!
+            Each riddle hides a regex. Read the valid and invalid examples to understand the pattern and match the
+            hidden regex. Or create your own riddle and share it with the community!
           </p>
 
           <ActionRow align="center">

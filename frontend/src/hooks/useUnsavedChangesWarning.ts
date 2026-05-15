@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { useBlocker } from "react-router-dom";
 
 const LEAVE_PAGE_MESSAGE =
-  "You are leaving this page without completing the submit operation. The values you entered will be saved and restored when you return. Are you sure you want to leave?";
+  "You have not submitted this form yet. Your draft will be saved if you leave. Continue?";
 
 type UseUnsavedChangesWarningOptions = {
   enabled: boolean;

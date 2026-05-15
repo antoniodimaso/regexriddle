@@ -100,7 +100,7 @@ export function ProfilePage() {
               value={email}
               readOnly
               disabled
-              hint="Email changes are disabled in this version. They should be enabled only after adding email verification for address changes."
+              hint="If you wish to change your email, please contact support."
             />
 
             <Button type="submit" disabled={isSaving}>

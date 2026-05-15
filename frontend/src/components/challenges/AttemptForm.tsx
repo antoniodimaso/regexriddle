@@ -89,7 +89,7 @@ export function AttemptForm({ challengeId, onAttemptCreated }: Props) {
             onChange={(event) => updateField("flags", event.currentTarget.value)}
             placeholder="i"
             maxLength={8}
-            hint="Optional. Use supported regex flags such as i when needed."
+            hint="Optional. Supported flags: i, m, u."
           />
 
           <ActionRow align="end">

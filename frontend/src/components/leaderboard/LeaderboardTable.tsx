@@ -12,7 +12,7 @@ export function LeaderboardTable({
   currentUsername?: string;
 }) {
   if (entries.length === 0) {
-    return <EmptyState>No solved riddles yet. The ranking table is waiting for its first entry.</EmptyState>;
+    return <EmptyState>No solved riddles yet.</EmptyState>;
   }
 
   return (

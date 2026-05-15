@@ -12,106 +12,75 @@
 # Error details
 
 ```
-Error: locator.fill: Error: strict mode violation: getByLabel('Secret regex') resolved to 3 elements:
-    1) <input value="" id="secretPattern" name="secretPattern" placeholder="^[0-9]+$" class="_control_14vx6_13"/> aka getByRole('textbox', { name: 'Secret regex This is the' })
-    2) <input value="" placeholder="12345" id="positiveExample" name="positiveExample" class="_control_14vx6_13"/> aka getByRole('textbox', { name: 'Positive example Visible clue' })
-    3) <input value="" placeholder="hello" id="negativeExample" name="negativeExample" class="_control_14vx6_13"/> aka getByRole('textbox', { name: 'Negative example Visible clue' })
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByRole('heading', { name: 'E2E Cat 1778853512027' })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
 
 Call log:
-  - waiting for getByLabel('Secret regex')
+  - Expect "toBeVisible" with timeout 5000ms
+  - waiting for getByRole('heading', { name: 'E2E Cat 1778853512027' })
 
 ```
 
-# Page snapshot
-
 ```yaml
-- generic [ref=e3]:
-  - banner [ref=e4]:
-    - generic [ref=e5]:
-      - link "REGEXRIDDLE home" [ref=e6] [cursor=pointer]:
-        - /url: /
-        - generic "REGEXRIDDLE" [ref=e7]: ">_ REGEXRIDDLE"
-      - navigation "Main navigation" [ref=e8]:
-        - link "[ HOME ]" [ref=e9] [cursor=pointer]:
-          - /url: /
-        - link "[ CHALLENGES ]" [ref=e10] [cursor=pointer]:
-          - /url: /challenges
-        - link "[ LEADERBOARD ]" [ref=e11] [cursor=pointer]:
-          - /url: /leaderboard
-        - link "[ HOW IT WORKS ]" [ref=e12] [cursor=pointer]:
-          - /url: /how-it-works
-      - generic [ref=e13]:
-        - link "creator_1778852607158_hdk1z0" [ref=e14] [cursor=pointer]:
-          - /url: /profile
-        - button "[ Logout ]" [ref=e15] [cursor=pointer]:
-          - generic [ref=e16]: "["
-          - text: Logout
-          - generic [ref=e17]: "]"
-  - main [ref=e18]:
-    - generic [ref=e19]:
-      - generic [ref=e20]:
-        - text: +
-        - generic [ref=e22]: "[ Create challenge ]"
-        - generic [ref=e24]:
-          - heading "Build a new hidden pattern." [level=1] [ref=e25]
-          - paragraph [ref=e26]: Choose a hidden pattern and two clues that will be shown to players. Secret examples are additional tests that check whether their answers really solve your riddle.
-        - text: +
-      - generic [ref=e27]:
-        - text: +
-        - generic [ref=e29]: "[ Challenge details ]"
-        - generic [ref=e31]:
-          - generic [ref=e32]:
-            - generic [ref=e33]:
-              - generic [ref=e34]: Title
-              - textbox "Title" [ref=e35]:
-                - /placeholder: Only numbers
-                - text: E2E Cat 1778852608439
-            - generic [ref=e36]:
-              - generic [ref=e37]: Flags
-              - textbox "Flags Optional. Use supported regex flags such as i when needed." [ref=e38]:
-                - /placeholder: i
-              - generic [ref=e39]: Optional. Use supported regex flags such as i when needed.
-          - generic [ref=e40]:
-            - generic [ref=e41]: Description
-            - textbox "Description" [active] [ref=e42]:
-              - /placeholder: Give players a short clue without revealing the solution.
-              - text: E2E generated regex challenge
-          - generic [ref=e43]:
-            - generic [ref=e44]: Secret regex
-            - textbox "Secret regex This is the answer pattern. Players will not see it." [ref=e45]:
-              - /placeholder: ^[0-9]+$
-            - generic [ref=e46]: This is the answer pattern. Players will not see it.
-          - generic [ref=e47]:
-            - generic [ref=e48]:
-              - generic [ref=e49]: Positive example
-              - textbox "Positive example Visible clue. This string should match the secret regex." [ref=e50]:
-                - /placeholder: "12345"
-              - generic [ref=e51]: Visible clue. This string should match the secret regex.
-            - generic [ref=e52]:
-              - generic [ref=e53]: Negative example
-              - textbox "Negative example Visible clue. This string should not match the secret regex." [ref=e54]:
-                - /placeholder: hello
-              - generic [ref=e55]: Visible clue. This string should not match the secret regex.
-          - generic [ref=e56]:
-            - generic [ref=e57]:
-              - generic [ref=e58]: Secret accepted examples
-              - textbox "Secret accepted examples One per line. Maximum 10. A correct answer must accept these." [ref=e59]:
-                - /placeholder: "123\n007\n9999"
-              - generic [ref=e60]: One per line. Maximum 10. A correct answer must accept these.
-            - generic [ref=e61]:
-              - generic [ref=e62]: Secret rejected examples
-              - textbox "Secret rejected examples One per line. Maximum 10. A correct answer must reject these." [ref=e63]:
-                - /placeholder: "abc\n12a\nhello"
-              - generic [ref=e64]: One per line. Maximum 10. A correct answer must reject these.
-          - button "[ Create challenge ]" [ref=e66] [cursor=pointer]:
-            - generic [ref=e67]: "["
-            - text: Create challenge
-            - generic [ref=e68]: "]"
-        - text: +
-  - contentinfo [ref=e69]:
-    - generic [ref=e70]: © 2026 REGEXRIDDLE
-    - generic [ref=e71]: A simple regex puzzle game.
-    - generic [ref=e72]: v1.0.0
+- banner:
+  - link "REGEXRIDDLE home":
+    - /url: /
+    - text: ">_ REGEXRIDDLE"
+  - navigation "Main navigation":
+    - link "[ HOME ]":
+      - /url: /
+    - link "[ CHALLENGES ]":
+      - /url: /challenges
+    - link "[ LEADERBOARD ]":
+      - /url: /leaderboard
+    - link "[ HOW IT WORKS ]":
+      - /url: /how-it-works
+  - link "creator_1778853510760_tqrcoc":
+    - /url: /profile
+  - button "[ Logout ]"
+- main:
+  - text: + [ Create challenge ]
+  - heading "Build a new hidden pattern." [level=1]
+  - paragraph: Choose a hidden pattern and two clues that will be shown to players. Secret examples are additional tests that check whether their answers really solve your riddle.
+  - text: + + [ Challenge details ] > Regex evaluation timed out Title
+  - textbox "Title":
+    - /placeholder: Only numbers
+    - text: E2E Cat 1778853512027
+  - text: Flags
+  - textbox "Flags Optional. Use supported regex flags such as i when needed.":
+    - /placeholder: i
+  - text: Optional. Use supported regex flags such as i when needed. Description
+  - textbox "Description":
+    - /placeholder: Give players a short clue without revealing the solution.
+    - text: E2E generated regex challenge
+  - text: Secret regex
+  - textbox "Secret regex This is the answer pattern. Players will not see it.":
+    - /placeholder: ^[0-9]+$
+    - text: ^cat$
+  - text: This is the answer pattern. Players will not see it. Positive example
+  - textbox "Positive example Visible clue. This string should match the secret regex.":
+    - /placeholder: "12345"
+    - text: cat
+  - text: Visible clue. This string should match the secret regex. Negative example
+  - textbox "Negative example Visible clue. This string should not match the secret regex.":
+    - /placeholder: hello
+    - text: dog
+  - text: Visible clue. This string should not match the secret regex. Secret accepted examples
+  - textbox "Secret accepted examples One per line. Maximum 10. A correct answer must accept these.":
+    - /placeholder: "123\n007\n9999"
+    - text: cat
+  - text: One per line. Maximum 10. A correct answer must accept these. Secret rejected examples
+  - textbox "Secret rejected examples One per line. Maximum 10. A correct answer must reject these.":
+    - /placeholder: "abc\n12a\nhello"
+    - text: dog catfish
+  - text: One per line. Maximum 10. A correct answer must reject these.
+  - button "[ Create challenge ]"
+  - text: +
+- contentinfo: © 2026 REGEXRIDDLE A simple regex puzzle game. v1.0.0
 ```
 
 # Test source
@@ -158,15 +127,15 @@ Call log:
   39  |   await page.goto('/create');
   40  |   await page.getByLabel('Title').fill(title);
   41  |   await page.getByLabel('Description').fill('E2E generated regex challenge');
-> 42  |   await page.getByLabel('Secret regex').fill('^cat$');
-      |                                         ^ Error: locator.fill: Error: strict mode violation: getByLabel('Secret regex') resolved to 3 elements:
+  42  |   await page.locator('#secretPattern').fill('^cat$');
   43  |   await page.getByLabel('Positive example').fill('cat');
   44  |   await page.getByLabel('Negative example').fill('dog');
   45  |   await page.getByLabel('Secret accepted examples').fill('cat');
   46  |   await page.getByLabel('Secret rejected examples').fill('dog\ncatfish');
   47  |   await page.getByRole('button', { name: 'Create challenge' }).click();
   48  | 
-  49  |   await expect(page.getByRole('heading', { name: title })).toBeVisible();
+> 49  |   await expect(page.getByRole('heading', { name: title })).toBeVisible();
+      |                                                            ^ Error: expect(locator).toBeVisible() failed
   50  |   return page.url();
   51  | }
   52  | 
@@ -223,7 +192,7 @@ Call log:
   103 |   await registerUser(page, 'index');
   104 | 
   105 |   await expect(page.getByText('Challenge index')).toBeVisible();
-  106 |   await expect(page.getByPlaceholder('search title or examples')).toBeVisible();
+  106 |   await expect(page.getByRole('textbox', { name: /filter/i })).toBeVisible();
   107 | });
   108 | 
   109 | test('8. displays the create challenge form with all required fields', async ({ page }) => {
@@ -231,7 +200,7 @@ Call log:
   111 |   await page.goto('/create');
   112 | 
   113 |   await expect(page.getByLabel('Title')).toBeVisible();
-  114 |   await expect(page.getByLabel('Secret regex')).toBeVisible();
+  114 |   await expect(page.locator('#secretPattern')).toBeVisible();
   115 |   await expect(page.getByLabel('Positive example')).toBeVisible();
   116 |   await expect(page.getByLabel('Negative example')).toBeVisible();
   117 |   await expect(page.getByLabel('Secret accepted examples')).toBeVisible();
@@ -260,4 +229,11 @@ Call log:
   140 |   await page.getByLabel('Your regex').fill('^cat$');
   141 |   await page.getByRole('button', { name: 'Submit attempt' }).click();
   142 | 
+  143 |   await expect(page.getByText('SOLVED')).toBeVisible();
+  144 | });
+  145 | 
+  146 | test('11. shows personal profile statistics for an authenticated user', async ({ page }) => {
+  147 |   const user = await registerUser(page, 'profile');
+  148 |   await page.goto('/profile');
+  149 | 
 ```

@@ -63,17 +63,17 @@ export function ChallengeForm() {
       !form.positiveExample.trim() ||
       !form.negativeExample.trim()
     ) {
-      setError("Title, secret regex, positive example and negative example are required.");
+      setError("Make sure to fill in all required fields: title, secret regex, matching example and non-matching example.");
       return;
     }
 
     if (positiveControls.length === 0 || negativeControls.length === 0) {
-      setError("Add at least one accepted and one rejected secret example.");
+      setError("Add at least one hidden matching string and one hidden non-matching string.");
       return;
     }
 
     if (hasDuplicates(positiveControls) || hasDuplicates(negativeControls) || hasOverlap(positiveControls, negativeControls)) {
-      setError("Secret control strings must be unique and cannot appear in both accepted and rejected examples.");
+      setError("Hidden matching strings must be unique and cannot appear in both matching and non-matching examples.");
       return;
     }
 
@@ -118,7 +118,7 @@ export function ChallengeForm() {
               name="title"
               value={form.title}
               onChange={(event) => updateField("title", event.currentTarget.value)}
-              placeholder="Only numbers"
+              placeholder="Riddle title"
             />
 
             <FormField
@@ -128,7 +128,7 @@ export function ChallengeForm() {
               onChange={(event) => updateField("flags", event.currentTarget.value)}
               placeholder="i"
               maxLength={8}
-              hint="Optional. Use supported regex flags such as i when needed."
+              hint="Optional. Supported flags: i, m, u."
             />
           </FieldGrid>
 
@@ -138,7 +138,7 @@ export function ChallengeForm() {
             multiline
             value={form.description}
             onChange={(event) => updateField("description", event.currentTarget.value)}
-            placeholder="Give players a short clue without revealing the solution."
+            placeholder="Describe the riddle...."
             rows={4}
           />
 
@@ -148,56 +148,56 @@ export function ChallengeForm() {
             value={form.secretPattern}
             onChange={(event) => updateField("secretPattern", event.currentTarget.value)}
             placeholder="^[0-9]+$"
-            hint="This is the answer pattern. Players will not see it."
+            hint="Hidden pattern that the players need to guess."
           />
 
           <FieldGrid>
             <FormField
-              label="Positive example"
-              name="positiveExample"
+              label="Matching example"
+              name="matchingExample"
               value={form.positiveExample}
               onChange={(event) => updateField("positiveExample", event.currentTarget.value)}
-              placeholder="12345"
-              hint="Visible clue. This string should match the secret regex."
+              placeholder="..."
+              hint="Visible to players. Ensure that these examples are accepted by the secret regex."
             />
 
             <FormField
-              label="Negative example"
-              name="negativeExample"
+              label="Non-matching example"
+              name="nonMatchingExample"
               value={form.negativeExample}
               onChange={(event) => updateField("negativeExample", event.currentTarget.value)}
               placeholder="hello"
-              hint="Visible clue. This string should not match the secret regex."
+              hint="Visible to players. Ensure that these examples are rejected by the secret regex."
             />
           </FieldGrid>
 
           <FieldGrid>
             <FormField
-              label="Secret accepted examples"
+              label="Hidden matching control strings"
               name="positiveControls"
               multiline
               value={form.positiveControls}
               onChange={(event) => updateField("positiveControls", event.currentTarget.value)}
               placeholder={"123\n007\n9999"}
-              hint="One per line. Maximum 10. A correct answer must accept these."
+              hint="One per line. Maximum 10. A valid solution must accept these."
               rows={8}
             />
 
             <FormField
-              label="Secret rejected examples"
+              label="Hidden non-matching control strings"
               name="negativeControls"
               multiline
               value={form.negativeControls}
               onChange={(event) => updateField("negativeControls", event.currentTarget.value)}
               placeholder={"abc\n12a\nhello"}
-              hint="One per line. Maximum 10. A correct answer must reject these."
+              hint="One per line. Maximum 10. A valid solution must reject these."
               rows={8}
             />
           </FieldGrid>
 
           <ActionRow align="end">
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Creating" : "Create challenge"}
+              {isSubmitting ? "Creating" : "Create riddle"}
             </Button>
           </ActionRow>
         </>

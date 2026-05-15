@@ -17,8 +17,8 @@ export function AttemptHistory({ attempts }: { attempts: Attempt[] }) {
             <th>#</th>
             <th>Timestamp</th>
             <th>Regex</th>
-            <th>Positive</th>
-            <th>Negative</th>
+            <th>Matching</th>
+            <th>Non-matching</th>
             <th>Status</th>
           </tr>
         </thead>

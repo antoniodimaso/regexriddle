@@ -39,7 +39,7 @@ async function createChallenge(page: Page, title: string) {
   await page.goto('/create');
   await page.getByLabel('Title').fill(title);
   await page.getByLabel('Description').fill('E2E generated regex challenge');
-  await page.getByLabel('Secret regex').fill('^cat$');
+  await page.locator('#secretPattern').fill('^cat$');
   await page.getByLabel('Positive example').fill('cat');
   await page.getByLabel('Negative example').fill('dog');
   await page.getByLabel('Secret accepted examples').fill('cat');
@@ -50,14 +50,14 @@ async function createChallenge(page: Page, title: string) {
   return page.url();
 }
 
-test('1. renders the public landing page', async ({ page }) => {
+test('1. rendering home page', async ({ page }) => {
   await page.goto('/');
 
   await expect(page.getByRole('heading', { name: /Sharpen your skills/i })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: /\[ HOW IT WORKS \]/i })).toBeVisible();
 });
 
-test('2. explains the game and supported regex flags', async ({ page }) => {
+test('2. explaining the game and supported regex flags', async ({ page }) => {
   await page.goto('/how-it-works');
 
   await expect(page.getByText('Regex rules')).toBeVisible();
@@ -65,7 +65,7 @@ test('2. explains the game and supported regex flags', async ({ page }) => {
   await expect(page.getByText('case-insensitive matching')).toBeVisible();
 });
 
-test('3. blocks anonymous access to protected challenge areas and APIs', async ({ page, request }) => {
+test('3. blocking non-authenticated users from protected challenge areas and APIs', async ({ page, request }) => {
   const challengesResponse = await request.get(`${backendApiUrl}/challenges`);
   const leaderboardResponse = await request.get(`${backendApiUrl}/leaderboard`);
 
@@ -78,7 +78,7 @@ test('3. blocks anonymous access to protected challenge areas and APIs', async (
   await expect(page.getByLabel('Email or username')).toBeVisible();
 });
 
-test('4. registers a new user and shows authenticated navigation', async ({ page }) => {
+test('4. registering and authenticating a new user + ensuring navigation freedom', async ({ page }) => {
   const user = await registerUser(page, 'register');
 
   await expect(page.getByText('[ CHALLENGES ]')).toBeVisible();
@@ -86,10 +86,25 @@ test('4. registers a new user and shows authenticated navigation', async ({ page
   await expect(page.getByText(user.username)).toBeVisible();
 });
 
-test('5. logs in with a seeded demo user', async ({ page }) => {
-  await loginUser(page, 'ada@regexriddle.dev');
+test('5. rejecting duplicate or overlapping secret control strings', async ({ page }) => {
+  await registerUser(page, 'duplicate_controls');
 
-  await expect(page.getByText('Challenge index')).toBeVisible();
+  await page.goto('/create');
+  await page.getByLabel('Title').fill(`E2E Duplicate Controls ${Date.now()}`);
+  await page.getByLabel('Description').fill('Challenge used to test control string validation');
+  await page.locator('#secretPattern').fill('^cat$');
+  await page.getByLabel('Positive example').fill('cat');
+  await page.getByLabel('Negative example').fill('dog');
+  await page.getByLabel('Secret accepted examples').fill('cat\ncat');
+  await page.getByLabel('Secret rejected examples').fill('dog');
+
+  await page.getByRole('button', { name: 'Create challenge' }).click();
+
+  await expect(
+    page.getByText('Secret control strings must be unique and cannot appear in both accepted and rejected examples.')
+  ).toBeVisible();
+
+  await expect(page).toHaveURL(/\/create/);
 });
 
 test('6. blocks anonymous access to the challenge creation page', async ({ page }) => {
@@ -103,7 +118,7 @@ test('7. loads the challenge index after authentication', async ({ page }) => {
   await registerUser(page, 'index');
 
   await expect(page.getByText('Challenge index')).toBeVisible();
-  await expect(page.getByPlaceholder('search title or examples')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: /filter/i })).toBeVisible();
 });
 
 test('8. displays the create challenge form with all required fields', async ({ page }) => {
@@ -111,7 +126,7 @@ test('8. displays the create challenge form with all required fields', async ({ 
   await page.goto('/create');
 
   await expect(page.getByLabel('Title')).toBeVisible();
-  await expect(page.getByLabel('Secret regex')).toBeVisible();
+  await expect(page.locator('#secretPattern')).toBeVisible();
   await expect(page.getByLabel('Positive example')).toBeVisible();
   await expect(page.getByLabel('Negative example')).toBeVisible();
   await expect(page.getByLabel('Secret accepted examples')).toBeVisible();

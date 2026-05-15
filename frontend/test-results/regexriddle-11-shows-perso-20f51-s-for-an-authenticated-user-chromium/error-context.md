@@ -40,9 +40,9 @@ Call log:
     - /url: /register
 - main:
   - text: + [ Register ] > Too many requests. Try again later. Username
-  - textbox "Username": profile_1778852612449_59ll0m
+  - textbox "Username": profile_1778853527459_81inen
   - text: Email
-  - textbox "Email": profile.1778852612449-59ll0m@regexriddle.test
+  - textbox "Email": profile.1778853527459-81inen@regexriddle.test
   - text: Password
   - textbox "Password": Password123!
   - button "[ Create account ]"
@@ -100,7 +100,7 @@ Call log:
   39  |   await page.goto('/create');
   40  |   await page.getByLabel('Title').fill(title);
   41  |   await page.getByLabel('Description').fill('E2E generated regex challenge');
-  42  |   await page.getByLabel('Secret regex').fill('^cat$');
+  42  |   await page.locator('#secretPattern').fill('^cat$');
   43  |   await page.getByLabel('Positive example').fill('cat');
   44  |   await page.getByLabel('Negative example').fill('dog');
   45  |   await page.getByLabel('Secret accepted examples').fill('cat');
@@ -164,7 +164,7 @@ Call log:
   103 |   await registerUser(page, 'index');
   104 | 
   105 |   await expect(page.getByText('Challenge index')).toBeVisible();
-  106 |   await expect(page.getByPlaceholder('search title or examples')).toBeVisible();
+  106 |   await expect(page.getByRole('textbox', { name: /filter/i })).toBeVisible();
   107 | });
   108 | 
   109 | test('8. displays the create challenge form with all required fields', async ({ page }) => {
@@ -172,7 +172,7 @@ Call log:
   111 |   await page.goto('/create');
   112 | 
   113 |   await expect(page.getByLabel('Title')).toBeVisible();
-  114 |   await expect(page.getByLabel('Secret regex')).toBeVisible();
+  114 |   await expect(page.locator('#secretPattern')).toBeVisible();
   115 |   await expect(page.getByLabel('Positive example')).toBeVisible();
   116 |   await expect(page.getByLabel('Negative example')).toBeVisible();
   117 |   await expect(page.getByLabel('Secret accepted examples')).toBeVisible();

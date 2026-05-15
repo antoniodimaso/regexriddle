@@ -21,7 +21,7 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
       </header>
 
       <p className={styles.description}>
-        {challenge.description || "Decode the hidden pattern from the examples."}
+        {challenge.description || "Read the examples and solve the riddle."}
       </p>
 
       <ChallengeExamples

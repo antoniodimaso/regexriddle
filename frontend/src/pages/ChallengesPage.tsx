@@ -63,10 +63,10 @@ export function ChallengesPage() {
 
   return (
     <PageStack>
-      <TerminalPanel title="Challenge index">
+      <TerminalPanel title="Riddle list">
         <div className={styles.headerRow}>
-          <PageIntro description="Choose a challenge and get guessing!" />
-          <LinkButton to="/create">Create challenge</LinkButton>
+          <PageIntro description="Choose a riddle and get guessing!" />
+          <LinkButton to="/create">Create riddle</LinkButton>
         </div>
       </TerminalPanel>
 
@@ -79,13 +79,13 @@ export function ChallengesPage() {
             placeholder="search"
           />
         </label>
-        <span>{filteredChallenges.length} challenge(s)</span>
+        <span>{filteredChallenges.length} riddle(s)</span>
       </div>
 
-      <LoadState isLoading={isLoading} error={error} loadingLabel="Loading challenges" />
+      <LoadState isLoading={isLoading} error={error} loadingLabel="Loading riddles" />
 
       {!isLoading && !error && filteredChallenges.length === 0 ? (
-        <TerminalPanel title="Empty board">
+        <TerminalPanel title="No riddles">
           <EmptyState>No riddles found. Be the first to create one!</EmptyState>
         </TerminalPanel>
       ) : null}
