@@ -166,7 +166,7 @@ export function ChallengeForm() {
               name="nonMatchingExample"
               value={form.negativeExample}
               onChange={(event) => updateField("negativeExample", event.currentTarget.value)}
-              placeholder="hello"
+              placeholder="..."
               hint="Visible to players. Ensure that these examples are rejected by the secret regex."
             />
           </FieldGrid>

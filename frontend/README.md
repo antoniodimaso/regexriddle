@@ -33,20 +33,8 @@ npm run dev                               # start the frontend development serve
 npm run build                             # compile TypeScript and create the production build
 npm run preview                           # preview the production build locally
 npm run typecheck                         # run TypeScript checks
-npm run test:e2e                          # run Playwright End-to-End tests
-npm run test:e2e:headed                   # run Playwright tests with the browser visible
 ```
 
 # End-to-End tests
 
-Before running the E2E tests for the first time install the Playwright browsers:
-
-```bash
-npx playwright install
-```
-
-Then run:
-
-```bash
-npm run test:e2e
-```
+The End-to-End tests are not stored inside the frontend package anymore. They are available in `../teste2e/`, with their own README and package configuration. The test spec itself is in `../teste2e/e2e/`.

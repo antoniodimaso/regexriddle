@@ -9,12 +9,13 @@ To avoid making the solution obvious each challenge also has hidden control stri
 ## Project structure
 - `backend/` contains the REST API, authentication, database logic and regex checking.
 - `frontend/` contains the React single page application.
-- The frontend project also includes the Playwright end-to-end tests.
+- `teste2e/` contains the independent Playwright End-to-End test package. The actual specs are inside `teste2e/e2e/`.
 
 ## Setup
 Detailed setup instructions are available in:
 
 - `backend/README.md`
 - `frontend/README.md`
+- `teste2e/README.md`
 
-The backend should be started before the frontend.
+The backend should be started before the frontend. The E2E test package can start both services automatically when the tests run.

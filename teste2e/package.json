@@ -1,0 +1,17 @@
+{
+  "name": "regexriddle-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:e2e": "node --disable-warning=DEP0205 ./node_modules/@playwright/test/cli.js test",
+    "test:e2e:headed": "node --disable-warning=DEP0205 ./node_modules/@playwright/test/cli.js test --headed",
+    "install:browsers": "playwright install"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0"
+  },
+  "engines": {
+    "node": ">=26 <27"
+  }
+}

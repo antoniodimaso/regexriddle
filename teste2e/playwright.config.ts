@@ -19,7 +19,7 @@ export default defineConfig({
       timeout: 120_000
     },
     {
-      command: 'npm run dev -- --host localhost',
+      command: 'npm --prefix ../frontend run dev -- --host localhost',
       url: frontendUrl,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000
