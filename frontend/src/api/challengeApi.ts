@@ -19,6 +19,12 @@ export const challengeApi = {
     });
   },
 
+  deleteChallenge(challengeId: string) {
+    return apiRequest<void>(`/challenges/${challengeId}`, {
+      method: "DELETE"
+    });
+  },
+
   submitAttempt(challengeId: string, payload: AttemptPayload) {
     return apiRequest<AttemptResponse>(`/challenges/${challengeId}/attempts`, {
       method: "POST",

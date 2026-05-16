@@ -214,6 +214,7 @@ test("9. creates a regex riddle and opens its detail page", async ({
 
   await expect(page.getByText("Secret regex", { exact: true })).toBeVisible();
   await expect(page.getByText("hidden", { exact: true })).toBeVisible();
+  await expect(page.getByText("You cannot solve your own riddle.")).toBeVisible();
 });
 
 test("10. lets a different user solve a published riddle", async ({ page }) => {
@@ -232,7 +233,7 @@ test("10. lets a different user solve a published riddle", async ({ page }) => {
 
   await expect(page.getByText("SOLVED", { exact: true }).first()).toBeVisible();
   await expect(
-    page.getByText("You have already solved this challenge."),
+    page.getByText("You already solved this riddle."),
   ).toBeVisible();
 });
 
@@ -260,4 +261,67 @@ test("12. loads the leaderboard page for an authenticated user", async ({
   await expect(
     page.getByText(/No solved riddles yet|REGEXRIDDLE leaderboard/i),
   ).toBeVisible();
+});
+
+test("13. shows remaining attempts and stops a player after five failed attempts", async ({
+  page,
+}) => {
+  await registerUser(page, "limit_author");
+  const title = `E2E Attempt Limit ${Date.now()}`;
+  const challengeUrl = await createChallenge(page, title);
+
+  await page.getByRole("button", { name: /Logout/i }).click();
+
+  await registerUser(page, "limit_player");
+  await page.goto(challengeUrl);
+
+  await expect(page.getByText("Attempts remaining: 5 / 5")).toBeVisible();
+
+  for (let index = 4; index >= 0; index -= 1) {
+    await page.locator("#proposedPattern").fill("^dog$");
+    await page.getByRole("button", { name: /Submit attempt/i }).click();
+    await expect(page.getByText(`Attempts remaining: ${index} / 5`)).toBeVisible();
+  }
+
+  await expect(page.getByText("Game over! You have run out of attempts.")).toBeVisible();
+});
+
+test("14. keeps the daily creation quota even after deleting a riddle", async ({
+  page,
+}) => {
+  await registerUser(page, "daily_limit");
+
+  const firstUrl = await createChallenge(page, `E2E Daily First ${Date.now()}`);
+  await page.goto("/create");
+  await createChallenge(page, `E2E Daily Second ${Date.now()}`);
+
+  await page.goto(firstUrl);
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: /Delete riddle/i }).click();
+  await expect(page).toHaveURL(/\/challenges$/);
+
+  await page.goto("/create");
+  await fillChallengeForm(page, `E2E Daily Third ${Date.now()}`);
+  await page.getByRole("button", { name: /Create riddle/i }).click();
+
+  await expect(
+    page.getByText(/You can create up to 2 riddles per day/i),
+  ).toBeVisible();
+});
+
+test("15. lets the author delete a riddle and hides the deleted detail page", async ({
+  page,
+}) => {
+  await registerUser(page, "delete_author");
+  const title = `E2E Delete ${Date.now()}`;
+  const challengeUrl = await createChallenge(page, title);
+
+  await expect(page.getByText("You cannot solve your own riddle.")).toBeVisible();
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: /Delete riddle/i }).click();
+  await expect(page).toHaveURL(/\/challenges$/);
+
+  await page.goto(challengeUrl);
+  await expect(page.getByText("Challenge not found.")).toBeVisible();
 });

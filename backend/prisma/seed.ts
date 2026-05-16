@@ -76,6 +76,7 @@ async function main() {
   await prisma.attempt.deleteMany();
   await prisma.controlString.deleteMany();
   await prisma.challenge.deleteMany();
+  await prisma.challengeCreationQuota.deleteMany();
   await prisma.user.deleteMany();
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);

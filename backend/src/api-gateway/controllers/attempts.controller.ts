@@ -4,6 +4,7 @@ import { createAttemptSchema } from '../../modules/attempts/attempts.schemas.js'
 import { publishAuditLog } from '../../modules/audit/audit.public.js';
 import { idParamSchema } from '../../shared/validation/common.js';
 import { toAttemptDto } from '../dto/attempt.dto.js';
+import { toChallengePlayStateDto } from '../dto/challenge.dto.js';
 import { publishCommandEvents } from '../domainEvents.js';
 import { requireAuthenticatedUser } from '../requestContext.js';
 
@@ -17,7 +18,10 @@ export async function createAttempt(req: Request, res: Response) {
 
     publishCommandEvents(req, userId, result.events);
 
-    res.status(201).json({ attempt: toAttemptDto(result.data) });
+    res.status(201).json({
+      attempt: toAttemptDto(result.data.attempt),
+      playState: toChallengePlayStateDto(result.data.playState)
+    });
   } catch (error) {
     publishAuditLog({
       req,

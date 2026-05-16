@@ -14,7 +14,9 @@ import {
 } from '../attempts/attempts.events.js';
 import {
   CHALLENGE_CREATED,
-  type ChallengeCreatedPayload
+  CHALLENGE_DELETED,
+  type ChallengeCreatedPayload,
+  type ChallengeDeletedPayload
 } from '../challenges/challenges.events.js';
 import {
   USER_AVATAR_UPLOADED,
@@ -113,6 +115,19 @@ export function registerAuditEventHandlers(): void {
         positiveControlsCount: event.payload.positiveControlsCount,
         negativeControlsCount: event.payload.negativeControlsCount
       }
+    })
+  );
+
+  eventBus.subscribe<ChallengeDeletedPayload, RequestEventContext>(CHALLENGE_DELETED, (event) =>
+    recordAuditEvent({
+      requestContext: event.context,
+      userId: event.payload.authorId,
+      action: 'CHALLENGE_DELETE',
+      outcome: 'success',
+      entityType: 'challenge',
+      entityId: event.payload.challengeId,
+      statusCode: 204,
+      metadata: { title: event.payload.title }
     })
   );
 

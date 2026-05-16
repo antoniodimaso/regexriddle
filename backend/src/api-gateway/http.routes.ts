@@ -6,7 +6,7 @@ import { requireAuth } from '../middlewares/requireAuth.js';
 import { asyncHandler } from '../shared/http/asyncHandler.js';
 import { createAttempt, getMyAttemptsForChallenge } from './controllers/attempts.controller.js';
 import { login, logout, me, register } from './controllers/auth.controller.js';
-import { createChallenge, getChallenge, listChallenges } from './controllers/challenges.controller.js';
+import { createChallenge, deleteChallenge, getChallenge, listChallenges } from './controllers/challenges.controller.js';
 import { getLeaderboard, getMyStats } from './controllers/leaderboard.controller.js';
 import { updateProfile, uploadAvatar } from './controllers/users.controller.js';
 
@@ -27,6 +27,7 @@ apiRoutes.patch('/auth/me', requireAuth, asyncHandler(updateProfile));
 apiRoutes.get('/challenges', requireAuth, asyncHandler(listChallenges));
 apiRoutes.post('/challenges', requireAuth, rateLimit(RATE_LIMITS.createChallenge), asyncHandler(createChallenge));
 apiRoutes.get('/challenges/:id', requireAuth, asyncHandler(getChallenge));
+apiRoutes.delete('/challenges/:id', requireAuth, asyncHandler(deleteChallenge));
 apiRoutes.post('/challenges/:id/attempts', requireAuth, rateLimit(RATE_LIMITS.attempt), asyncHandler(createAttempt));
 apiRoutes.get('/challenges/:id/attempts/me', requireAuth, asyncHandler(getMyAttemptsForChallenge));
 

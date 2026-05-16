@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { challengeApi } from "../api/challengeApi";
 import { toUserMessage } from "../api/client";
 import { AttemptForm } from "../components/challenges/AttemptForm";
@@ -9,22 +9,39 @@ import { ChallengeExamples } from "../components/challenges/ChallengeExamples";
 import { Alert } from "../components/common/Alert";
 import { BackLink } from "../components/common/BackLink";
 import { Badge } from "../components/common/Badge";
+import { Button } from "../components/common/Button";
 import { DescriptionList } from "../components/common/DescriptionList";
 import { Spinner } from "../components/common/Spinner";
 import { TerminalPanel } from "../components/common/TerminalPanel";
 import { PageStack } from "../components/layout/PageStack";
-import type { Attempt, Challenge } from "../types/challenge";
+import type { Attempt, Challenge, ChallengePlayState } from "../types/challenge";
 import { formatDate } from "../utils/format";
 import styles from "./ChallengeDetailPage.module.css";
 
+function getBlockedMessage(playState?: ChallengePlayState) {
+  switch (playState?.blockReason) {
+    case "CREATOR":
+      return "You cannot solve your own riddle.";
+    case "SOLVED":
+      return "You already solved this riddle.";
+    case "ATTEMPTS_EXHAUSTED":
+      return "Game over! You have run out of attempts.";
+    default:
+      return null;
+  }
+}
+
 export function ChallengeDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
 
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [latestAttempt, setLatestAttempt] = useState<Attempt | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -40,10 +57,8 @@ export function ChallengeDetailPage() {
       setError(null);
 
       try {
-        const [currentChallenge, currentAttempts] = await Promise.all([
-          challengeApi.getChallenge(id),
-          challengeApi.getMyAttempts(id)
-        ]);
+        const currentChallenge = await challengeApi.getChallenge(id);
+        const currentAttempts = currentChallenge.myAttempts ?? [];
 
         if (!isMounted) {
           return;
@@ -70,12 +85,35 @@ export function ChallengeDetailPage() {
     };
   }, [id]);
 
-  function handleAttemptCreated(attempt: Attempt) {
+  function handleAttemptCreated(attempt: Attempt, playState: ChallengePlayState) {
     setLatestAttempt(attempt);
     setAttempts((currentAttempts) => [attempt, ...currentAttempts]);
+    setChallenge((currentChallenge) =>
+      currentChallenge
+        ? {
+            ...currentChallenge,
+            solvedByMe: playState.solvedByMe,
+            playState
+          }
+        : currentChallenge
+    );
+  }
 
-    if (attempt.isSolved) {
-      setChallenge((currentChallenge) => (currentChallenge ? { ...currentChallenge, solvedByMe: true } : currentChallenge));
+  async function handleDeleteChallenge() {
+    if (!id || !challenge) return;
+
+    const confirmed = window.confirm("Delete this riddle and all related attempts? This cannot be undone.");
+    if (!confirmed) return;
+
+    setDeleteError(null);
+    setIsDeleting(true);
+
+    try {
+      await challengeApi.deleteChallenge(id);
+      navigate("/challenges", { replace: true });
+    } catch (err) {
+      setDeleteError(toUserMessage(err));
+      setIsDeleting(false);
     }
   }
 
@@ -92,6 +130,8 @@ export function ChallengeDetailPage() {
   }
 
   const author = challenge.author?.username ?? "unknown";
+  const playState = challenge.playState;
+  const blockedMessage = getBlockedMessage(playState);
 
   return (
     <PageStack>
@@ -126,13 +166,29 @@ export function ChallengeDetailPage() {
                 { label: "Secret regex", value: "hidden" }
               ]}
             />
+
+            {playState?.isCreator ? (
+              <div className={styles.deleteBox}>
+                {deleteError ? <Alert tone="danger">{deleteError}</Alert> : null}
+                <p>As the author, you can delete this riddle. Existing attempts and hidden checks will be removed.</p>
+                <Button type="button" variant="danger" onClick={handleDeleteChallenge} disabled={isDeleting}>
+                  {isDeleting ? "Deleting" : "Delete riddle"}
+                </Button>
+              </div>
+            ) : null}
           </article>
         </TerminalPanel>
 
         <div className={styles.sideColumn}>
           <TerminalPanel title="Submit solution">
-            {challenge.solvedByMe ? (
-              <Alert tone="success">You have already solved this challenge.</Alert>
+            {playState && !playState.isCreator ? (
+              <p className={styles.attemptCounter}>
+                Attempts remaining: {playState.attemptsRemaining} / {playState.attemptsLimit}
+              </p>
+            ) : null}
+
+            {blockedMessage ? (
+              <Alert tone={playState?.blockReason === "SOLVED" ? "success" : "danger"}>{blockedMessage}</Alert>
             ) : (
               <AttemptForm challengeId={id} onAttemptCreated={handleAttemptCreated} />
             )}

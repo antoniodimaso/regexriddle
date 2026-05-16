@@ -1,13 +1,17 @@
+import { MAX_CHALLENGE_CREATIONS_PER_DAY } from '../../config/limits.js';
 import { commandSucceeded } from '../../shared/application/commandResult.js';
 import { ApiError } from '../../shared/errors/apiError.js';
 import { assertChallengeConsistency } from '../regex/regex.public.js';
 import {
+  countChallengeCreationsForAuthorDay,
   createChallenge as createChallengeRecord,
+  deleteChallengeById,
+  findChallengeForDeletion,
   findPublishedChallengeDetail,
   findPublishedChallenges,
   findPublishedChallengeWithControls
 } from './challenges.repository.js';
-import { CHALLENGE_CREATED } from './challenges.events.js';
+import { CHALLENGE_CREATED, CHALLENGE_DELETED } from './challenges.events.js';
 
 function hasDuplicates(values: string[]): boolean {
   return new Set(values).size !== values.length;
@@ -32,6 +36,29 @@ function assertUniqueControlStrings(input: { positiveControls: string[]; negativ
   }
 }
 
+function getQuotaDayKey(now = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
+
+async function getAvailableChallengeCreationSlot(authorId: string, dayKey: string) {
+  const creationsToday = await countChallengeCreationsForAuthorDay(authorId, dayKey);
+
+  if (creationsToday >= MAX_CHALLENGE_CREATIONS_PER_DAY) {
+    throw new ApiError(
+      429,
+      `You can create up to ${MAX_CHALLENGE_CREATIONS_PER_DAY} riddles per day. Come back tomorrow to publish another one.`,
+      'CHALLENGE_DAILY_LIMIT_REACHED',
+      {
+        limit: MAX_CHALLENGE_CREATIONS_PER_DAY,
+        used: creationsToday,
+        dayKey
+      }
+    );
+  }
+
+  return creationsToday + 1;
+}
+
 export async function createChallengeForAuthor(
   authorId: string,
   input: {
@@ -51,9 +78,11 @@ export async function createChallengeForAuthor(
 
   assertUniqueControlStrings(input);
 
+  const quotaDayKey = getQuotaDayKey();
+  const quotaSlot = await getAvailableChallengeCreationSlot(authorId, quotaDayKey);
   await assertChallengeConsistency(input);
 
-  const challenge = await createChallengeRecord({ authorId, ...input });
+  const challenge = await createChallengeRecord({ authorId, quotaDayKey, quotaSlot, ...input });
 
   return commandSucceeded(challenge, [
     {
@@ -67,6 +96,34 @@ export async function createChallengeForAuthor(
       }
     }
   ]);
+}
+
+export async function deleteChallengeForAuthor(authorId: string, challengeId: string) {
+  const challenge = await findChallengeForDeletion(challengeId);
+
+  if (!challenge) {
+    throw new ApiError(404, 'Challenge not found', 'CHALLENGE_NOT_FOUND');
+  }
+
+  if (challenge.authorId !== authorId) {
+    throw new ApiError(403, 'Only the author can delete this riddle', 'CHALLENGE_DELETE_FORBIDDEN');
+  }
+
+  await deleteChallengeById(challengeId);
+
+  return commandSucceeded(
+    { id: challenge.id, title: challenge.title, authorId },
+    [
+      {
+        type: CHALLENGE_DELETED,
+        payload: {
+          challengeId: challenge.id,
+          authorId,
+          title: challenge.title
+        }
+      }
+    ]
+  );
 }
 
 export async function listVisibleChallenges() {

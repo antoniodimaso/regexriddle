@@ -1,4 +1,4 @@
-import { attemptsPublicApi } from '../../modules/attempts/attempts.public.js';
+import { attemptsPublicApi, type UserChallengeAttemptRecord } from '../../modules/attempts/attempts.public.js';
 import { challengesPublicApi, type VisibleChallengeListRecord } from '../../modules/challenges/challenges.public.js';
 import { toChallengeDetailDto, toChallengeListItemDto } from '../dto/challenge.dto.js';
 
@@ -28,11 +28,18 @@ export async function buildChallengeDetailDto(challengeId: string, currentUserId
     attemptsPublicApi.getAttemptCountsByChallengeIds([challengeId]),
     currentUserId
       ? attemptsPublicApi.getAttemptHistoryForUserChallenge(currentUserId, challengeId)
-      : Promise.resolve([])
+      : Promise.resolve([] as UserChallengeAttemptRecord[])
   ]);
+
+  const playState = attemptsPublicApi.buildChallengePlayState({
+    attemptsUsed: myAttempts.length,
+    solvedByMe: myAttempts.some((attempt: UserChallengeAttemptRecord) => attempt.isSolved),
+    isCreator: currentUserId === challenge.author.id
+  });
 
   return toChallengeDetailDto(challenge, {
     attemptsCount: attemptCounts.get(challengeId) ?? 0,
-    myAttempts
+    myAttempts,
+    playState
   });
 }

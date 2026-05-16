@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { challengeApi } from "../../api/challengeApi";
 import { toUserMessage } from "../../api/client";
-import type { Attempt } from "../../types/challenge";
+import type { Attempt, ChallengePlayState } from "../../types/challenge";
 import { ActionRow } from "../common/ActionRow";
 import { Alert } from "../common/Alert";
 import { Button } from "../common/Button";
@@ -11,7 +11,7 @@ import styles from "./AttemptForm.module.css";
 
 type Props = {
   challengeId: string;
-  onAttemptCreated: (attempt: Attempt) => void;
+  onAttemptCreated: (attempt: Attempt, playState: ChallengePlayState) => void;
 };
 
 type AttemptFormState = {
@@ -51,7 +51,7 @@ export function AttemptForm({ challengeId, onAttemptCreated }: Props) {
 
       helpers.commitDraft();
       helpers.clearDraft();
-      onAttemptCreated(response.attempt);
+      onAttemptCreated(response.attempt, response.playState);
     } catch (err) {
       setError(toUserMessage(err));
     } finally {

@@ -1,8 +1,15 @@
 import { prisma } from '../../infrastructure/prisma/client.js';
+
 export function findSolvedAttempt(challengeId: string, userId: string) {
   return prisma.attempt.findFirst({
     where: { challengeId, userId, isSolved: true },
     select: { id: true }
+  });
+}
+
+export function countAttemptsForChallengeAndUser(challengeId: string, userId: string) {
+  return prisma.attempt.count({
+    where: { challengeId, userId }
   });
 }
 

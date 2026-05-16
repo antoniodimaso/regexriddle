@@ -87,9 +87,15 @@ export function toUserMessage(error: unknown): string {
       case "RATE_LIMITED":
         return "Too many requests. Try again later.";
       case "CHALLENGE_ALREADY_SOLVED":
-        return "You already solved this challenge.";
+        return "You already solved this riddle.";
       case "CANNOT_SOLVE_OWN_CHALLENGE":
-        return "You cannot solve your own challenge.";
+        return "You cannot solve your own riddle.";
+      case "ATTEMPT_LIMIT_REACHED":
+        return "Game over! You have run out of attempts.";
+      case "CHALLENGE_DAILY_LIMIT_REACHED":
+        return error.message;
+      case "CHALLENGE_DELETE_FORBIDDEN":
+        return "Only the author can delete this riddle.";
       case "CHALLENGE_NOT_FOUND":
         return "Challenge not found.";
       case "INVALID_CREDENTIALS":

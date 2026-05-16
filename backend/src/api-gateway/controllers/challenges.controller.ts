@@ -37,6 +37,29 @@ export async function createChallenge(req: Request, res: Response) {
   }
 }
 
+export async function deleteChallenge(req: Request, res: Response) {
+  const authorId = requireAuthenticatedUser(req);
+  const { id } = idParamSchema.parse(req.params);
+
+  try {
+    const result = await challengesPublicApi.deleteChallengeForAuthor(authorId, id);
+
+    publishCommandEvents(req, authorId, result.events);
+
+    res.status(204).send();
+  } catch (error) {
+    publishAuditLog({
+      req,
+      userId: authorId,
+      action: 'CHALLENGE_DELETE',
+      outcome: 'failure',
+      entityType: 'challenge',
+      entityId: id
+    });
+    throw error;
+  }
+}
+
 export async function listChallenges(req: Request, res: Response) {
   const challenges = await buildChallengeListDto(getCurrentUserId(req));
   res.json({ challenges });

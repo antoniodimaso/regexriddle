@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../../infrastructure/prisma/client.js';
 
 export type CreateChallengeData = {
@@ -16,24 +17,46 @@ const challengePublicInclude = {
   author: { select: { id: true, username: true, avatarUrl: true } }
 } as const;
 
-export function createChallenge(data: CreateChallengeData) {
-  return prisma.challenge.create({
-    data: {
-      authorId: data.authorId,
-      title: data.title,
-      description: data.description,
-      secretPattern: data.secretPattern,
-      flags: data.flags,
-      positiveExample: data.positiveExample,
-      negativeExample: data.negativeExample,
-      controlStrings: {
-        create: [
-          ...data.positiveControls.map((value) => ({ value, expectedMatch: true })),
-          ...data.negativeControls.map((value) => ({ value, expectedMatch: false }))
-        ]
+function toChallengeCreateInput(data: CreateChallengeData) {
+  return {
+    authorId: data.authorId,
+    title: data.title,
+    description: data.description,
+    secretPattern: data.secretPattern,
+    flags: data.flags,
+    positiveExample: data.positiveExample,
+    negativeExample: data.negativeExample,
+    controlStrings: {
+      create: [
+        ...data.positiveControls.map((value) => ({ value, expectedMatch: true })),
+        ...data.negativeControls.map((value) => ({ value, expectedMatch: false }))
+      ]
+    }
+  };
+}
+
+export function countChallengeCreationsForAuthorDay(authorId: string, dayKey: string) {
+  return prisma.challengeCreationQuota.count({
+    where: { userId: authorId, dayKey }
+  });
+}
+
+export function createChallenge(data: CreateChallengeData & { quotaDayKey: string; quotaSlot: number }) {
+  return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    const challenge = await tx.challenge.create({
+      data: toChallengeCreateInput(data),
+      include: challengePublicInclude
+    });
+
+    await tx.challengeCreationQuota.create({
+      data: {
+        userId: data.authorId,
+        dayKey: data.quotaDayKey,
+        slot: data.quotaSlot
       }
-    },
-    include: challengePublicInclude
+    });
+
+    return challenge;
   });
 }
 
@@ -57,4 +80,19 @@ export function findPublishedChallengeWithControls(id: string) {
     where: { id, isPublished: true },
     include: { controlStrings: true }
   });
+}
+
+export function findChallengeForDeletion(id: string) {
+  return prisma.challenge.findFirst({
+    where: { id, isPublished: true },
+    select: {
+      id: true,
+      authorId: true,
+      title: true
+    }
+  });
+}
+
+export function deleteChallengeById(id: string) {
+  return prisma.challenge.delete({ where: { id } });
 }

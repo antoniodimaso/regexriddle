@@ -15,9 +15,10 @@ model User {
   avatarUrl    String?
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
-  challenges   Challenge[]
-  attempts     Attempt[]
-  auditLogs    AuditLog[]
+  challenges              Challenge[]
+  attempts                Attempt[]
+  challengeCreationQuotas ChallengeCreationQuota[]
+  auditLogs               AuditLog[]
 }
 
 model Challenge {
@@ -72,6 +73,20 @@ model Attempt {
   @@index([challengeId])
   @@index([userId])
   @@index([isSolved])
+}
+
+model ChallengeCreationQuota {
+  id        String   @id @default(cuid())
+  userId    String
+  dayKey    String
+  slot      Int
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dayKey, slot])
+  @@index([userId, dayKey])
+  @@index([createdAt])
 }
 
 model AuditLog {

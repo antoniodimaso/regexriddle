@@ -1,3 +1,4 @@
+import type { ChallengePlayStateRecord } from '../../modules/attempts/attempts.public.js';
 import { toAttemptDto, type AttemptDtoSource } from './attempt.dto.js';
 
 export type ChallengeDtoSource = {
@@ -9,6 +10,18 @@ export type ChallengeDtoSource = {
   createdAt: Date;
   author: { id: string; username: string; avatarUrl: string | null };
 };
+
+export function toChallengePlayStateDto(playState: ChallengePlayStateRecord) {
+  return {
+    canAttempt: playState.canAttempt,
+    attemptsUsed: playState.attemptsUsed,
+    attemptsLimit: playState.attemptsLimit,
+    attemptsRemaining: playState.attemptsRemaining,
+    solvedByMe: playState.solvedByMe,
+    isCreator: playState.isCreator,
+    blockReason: playState.blockReason ?? null
+  };
+}
 
 export function toChallengeListItemDto(
   challenge: ChallengeDtoSource,
@@ -29,13 +42,14 @@ export function toChallengeListItemDto(
 
 export function toChallengeDetailDto(
   challenge: ChallengeDtoSource,
-  options: { attemptsCount: number; myAttempts: AttemptDtoSource[] }
+  options: { attemptsCount: number; myAttempts: AttemptDtoSource[]; playState: ChallengePlayStateRecord }
 ) {
   return {
     ...toChallengeListItemDto(challenge, {
       attemptsCount: options.attemptsCount,
-      solvedByMe: options.myAttempts.some((attempt) => attempt.isSolved)
+      solvedByMe: options.playState.solvedByMe
     }),
+    playState: toChallengePlayStateDto(options.playState),
     myAttempts: options.myAttempts.map(toAttemptDto)
   };
 }

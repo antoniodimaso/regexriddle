@@ -1,5 +1,15 @@
 import type { PublicUser } from "./auth";
 
+export type ChallengePlayState = {
+  canAttempt: boolean;
+  attemptsUsed: number;
+  attemptsLimit: number;
+  attemptsRemaining: number;
+  solvedByMe: boolean;
+  isCreator: boolean;
+  blockReason?: "CREATOR" | "SOLVED" | "ATTEMPTS_EXHAUSTED" | null;
+};
+
 export type Challenge = {
   id: string;
   title: string;
@@ -11,6 +21,8 @@ export type Challenge = {
   updatedAt?: string;
   solvedByMe?: boolean;
   attemptsCount?: number;
+  playState?: ChallengePlayState;
+  myAttempts?: Attempt[];
 };
 
 export type CreateChallengePayload = {
@@ -43,4 +55,5 @@ export type Attempt = {
 
 export type AttemptResponse = {
   attempt: Attempt;
+  playState: ChallengePlayState;
 };
