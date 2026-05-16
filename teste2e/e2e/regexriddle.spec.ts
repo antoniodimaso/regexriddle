@@ -1,8 +1,12 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Browser, type BrowserContext, type Page, test } from "@playwright/test";
 
-const password = "Password123!";
+test.describe.configure({ mode: "serial" });
+
+const frontendUrl = process.env.E2E_FRONTEND_URL ?? "http://localhost:5173";
 const backendApiUrl =
   process.env.E2E_BACKEND_API_URL ?? "http://localhost:3000/api";
+
+const password = "Password123!";
 
 const seedUsers = {
   ada: { username: "ada", email: "ada@regexriddle.dev", password },
@@ -13,17 +17,111 @@ const seedUsers = {
   alan: { username: "alan", email: "alan@regexriddle.dev", password },
 } as const;
 
-function uniqueUser(prefix: string) {
+type SeedUserKey = keyof typeof seedUsers;
+
+type TestUser = {
+  username: string;
+  email: string;
+  password: string;
+};
+
+type SavedStorageState = Awaited<ReturnType<BrowserContext["storageState"]>>;
+
+type ChallengeFormData = {
+  title: string;
+  description: string;
+  secretPattern: string;
+  flags: string;
+  matchingExample: string;
+  nonMatchingExample: string;
+  positiveControls: string;
+  negativeControls: string;
+};
+
+type CreatedChallenge = {
+  id: string;
+  title: string;
+  url: string;
+};
+
+let primaryUser: TestUser | null = null;
+let primaryStorageState: SavedStorageState | null = null;
+
+const seedStorageStates = new Map<SeedUserKey, SavedStorageState>();
+
+function uniqueUsername(prefix: string) {
   const safePrefix = prefix.replace(/[^a-zA-Z0-9_]/g, "_").slice(0, 12);
   const suffix = `${Date.now().toString(36)}${Math.random()
     .toString(36)
     .slice(2, 6)}`;
 
+  return `${safePrefix}_${suffix}`.slice(0, 30);
+}
+
+function uniqueUser(prefix: string): TestUser {
+  const username = uniqueUsername(prefix);
+
   return {
-    username: `${safePrefix}_${suffix}`,
-    email: `${safePrefix}.${suffix}@regexriddle.test`,
+    username,
+    email: `${username.toLowerCase()}@regexriddle.test`,
     password,
   };
+}
+
+function uniqueTitle(prefix: string) {
+  return `${prefix} ${Date.now()} ${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function splitMultiline(value: string) {
+  return value
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+function buildChallengeData(
+  title: string,
+  overrides: Partial<ChallengeFormData> = {},
+): ChallengeFormData {
+  return {
+    title,
+    description: "E2E generated regex riddle",
+    secretPattern: "^cat$",
+    flags: "",
+    matchingExample: "cat",
+    nonMatchingExample: "dog",
+    positiveControls: "cat",
+    negativeControls: "dog\ncatfish",
+    ...overrides,
+  };
+}
+
+function toCreateChallengePayload(input: ChallengeFormData) {
+  return {
+    title: input.title,
+    description: input.description,
+    secretPattern: input.secretPattern,
+    flags: input.flags,
+    positiveExample: input.matchingExample,
+    negativeExample: input.nonMatchingExample,
+    positiveControls: splitMultiline(input.positiveControls),
+    negativeControls: splitMultiline(input.negativeControls),
+  };
+}
+
+function getChallengeIdFromUrl(url: string) {
+  const pathnameParts = new URL(url).pathname.split("/").filter(Boolean);
+  const challengeId = pathnameParts.at(-1);
+
+  if (!challengeId) {
+    throw new Error(`Could not extract challenge id from URL: ${url}`);
+  }
+
+  return challengeId;
 }
 
 async function registerUser(page: Page, prefix = "e2e") {
@@ -35,293 +133,623 @@ async function registerUser(page: Page, prefix = "e2e") {
   await page.getByLabel(/^Password\b/i).fill(user.password);
   await page.getByRole("button", { name: /Create account/i }).click();
 
-  await expect(page).toHaveURL(/\/challenges/);
+  await expect(page).toHaveURL(/\/challenges$/);
   await expect(page.getByRole("link", { name: user.username })).toBeVisible();
 
   return user;
 }
 
-async function loginSeedUser(
-  page: Page,
-  user: keyof typeof seedUsers = "ada",
-) {
-  const credentials = seedUsers[user];
-
+async function loginUser(page: Page, user: TestUser) {
   await page.goto("/login");
-  await page.getByLabel(/^Email or username\b/i).fill(credentials.email);
-  await page.getByLabel(/^Password\b/i).fill(credentials.password);
+  await page.getByLabel(/^Email or username\b/i).fill(user.email);
+  await page.getByLabel(/^Password\b/i).fill(user.password);
   await page.getByRole("button", { name: /Login/i }).click();
 
-  await expect(page).toHaveURL(/\/challenges/);
-  await expect(
-    page.getByRole("link", { name: credentials.username }),
-  ).toBeVisible();
-
-  return credentials;
+  await expect(page).toHaveURL(/\/challenges$/);
+  await expect(page.getByRole("link", { name: user.username })).toBeVisible();
 }
 
-async function fillChallengeForm(page: Page, title: string) {
-  await page.locator("#title").fill(title);
-  await page
-    .locator("#description")
-    .fill("E2E generated regex riddle");
-  await page.locator("#secretPattern").fill("^cat$");
-  await page.locator("#matchingExample").fill("cat");
-  await page.locator("#nonMatchingExample").fill("dog");
-  await page.locator("#positiveControls").fill("cat");
-  await page.locator("#negativeControls").fill("dog\ncatfish");
+async function loginSeedUser(page: Page, userKey: SeedUserKey) {
+  const user = seedUsers[userKey];
+
+  await page.goto("/login");
+  await page.getByLabel(/^Email or username\b/i).fill(user.email);
+  await page.getByLabel(/^Password\b/i).fill(user.password);
+  await page.getByRole("button", { name: /Login/i }).click();
+
+  await expect(page).toHaveURL(/\/challenges$/);
+  await expect(page.getByRole("link", { name: user.username })).toBeVisible();
+
+  return user;
 }
 
-async function createChallenge(page: Page, title: string) {
+async function ensurePrimarySession(browser: Browser) {
+  if (primaryUser && primaryStorageState) {
+    return {
+      user: primaryUser,
+      storageState: primaryStorageState,
+    };
+  }
+
+  const context = await browser.newContext({ baseURL: frontendUrl });
+  const page = await context.newPage();
+
+  try {
+    primaryUser = await registerUser(page, "primary");
+    primaryStorageState = await page.context().storageState();
+
+    return {
+      user: primaryUser,
+      storageState: primaryStorageState,
+    };
+  } finally {
+    await context.close();
+  }
+}
+
+async function ensureSeedSession(browser: Browser, userKey: SeedUserKey) {
+  const existingStorageState = seedStorageStates.get(userKey);
+
+  if (existingStorageState) {
+    return {
+      user: seedUsers[userKey],
+      storageState: existingStorageState,
+    };
+  }
+
+  const context = await browser.newContext({ baseURL: frontendUrl });
+  const page = await context.newPage();
+
+  try {
+    const user = await loginSeedUser(page, userKey);
+    const storageState = await page.context().storageState();
+
+    seedStorageStates.set(userKey, storageState);
+
+    return {
+      user,
+      storageState,
+    };
+  } finally {
+    await context.close();
+  }
+}
+
+async function openPageFromStorage(browser: Browser, storageState: SavedStorageState) {
+  const context = await browser.newContext({
+    baseURL: frontendUrl,
+    storageState,
+  });
+
+  const page = await context.newPage();
+
+  return {
+    context,
+    page,
+  };
+}
+
+async function openPrimaryPage(browser: Browser) {
+  const session = await ensurePrimarySession(browser);
+  const { context, page } = await openPageFromStorage(browser, session.storageState);
+
+  return {
+    context,
+    page,
+    user: session.user,
+  };
+}
+
+async function openSeedPage(browser: Browser, userKey: SeedUserKey) {
+  const session = await ensureSeedSession(browser, userKey);
+  const { context, page } = await openPageFromStorage(browser, session.storageState);
+
+  return {
+    context,
+    page,
+    user: session.user,
+  };
+}
+
+async function assertProtectedAreasDenied(page: Page) {
+  const protectedPaths = ["/challenges", "/create", "/profile", "/leaderboard"];
+
+  for (const path of protectedPaths) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/login/);
+    await expect(page.getByLabel(/^Email or username\b/i)).toBeVisible();
+  }
+}
+
+async function assertProtectedAreasAllowed(page: Page) {
+  await page.goto("/challenges");
+  await expect(page.getByText("Riddle list")).toBeVisible();
+
   await page.goto("/create");
+  await expect(page.getByText("Create a new riddle")).toBeVisible();
 
-  await fillChallengeForm(page, title);
+  await page.goto("/profile");
+  await expect(page.getByText("[ Your profile ]")).toBeVisible();
+
+  await page.goto("/leaderboard");
+  await expect(page.getByText("[ Leaderboard ]")).toBeVisible();
+}
+
+async function fillChallengeForm(page: Page, input: ChallengeFormData) {
+  await page.locator("#title").fill(input.title);
+  await page.locator("#flags").fill(input.flags);
+  await page.locator("#description").fill(input.description);
+  await page.locator("#secretPattern").fill(input.secretPattern);
+  await page.locator("#matchingExample").fill(input.matchingExample);
+  await page.locator("#nonMatchingExample").fill(input.nonMatchingExample);
+  await page.locator("#positiveControls").fill(input.positiveControls);
+  await page.locator("#negativeControls").fill(input.negativeControls);
+}
+
+async function createChallenge(page: Page, input: ChallengeFormData): Promise<CreatedChallenge> {
+  await page.goto("/create");
+  await fillChallengeForm(page, input);
   await page.getByRole("button", { name: /Create riddle/i }).click();
 
-  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expect(page).toHaveURL(/\/challenges\/[^/]+$/);
+  await expect(page.getByRole("heading", { name: input.title })).toBeVisible();
 
-  return page.url();
+  const url = page.url();
+
+  return {
+    id: getChallengeIdFromUrl(url),
+    title: input.title,
+    url,
+  };
 }
 
-test("1. renders the public landing page", async ({ page }) => {
-  await page.goto("/");
+async function assertChallengeIsNotInList(page: Page, title: string) {
+  const response = await page.request.get(`${backendApiUrl}/challenges`);
+  expect(response.ok()).toBeTruthy();
 
-  await expect(
-    page.getByRole("heading", {
-      name: /Sharpen your skills by solving some riddles/i,
-    }),
-  ).toBeVisible();
+  const body = (await response.json()) as {
+    challenges: Array<{ title: string }>;
+  };
 
-  await expect(
-    page
-      .getByRole("navigation", { name: "Main navigation" })
-      .getByRole("link", { name: /\[ HOW IT WORKS \]/i }),
-  ).toBeVisible();
-});
+  expect(body.challenges.some((challenge) => challenge.title === title)).toBe(false);
+}
 
-test("2. explains the game and supported regex flags", async ({ page }) => {
-  await page.goto("/how-it-works");
-
-  await expect(page.getByText("Regex rules")).toBeVisible();
-  await expect(page.getByText("Flags are optional letters")).toBeVisible();
-  await expect(page.getByText("case-insensitive matching")).toBeVisible();
-});
-
-test("3. blocks non-authenticated users from protected challenge areas and APIs", async ({
-  page,
-  request,
-}) => {
-  const challengesResponse = await request.get(`${backendApiUrl}/challenges`);
-  const leaderboardResponse = await request.get(`${backendApiUrl}/leaderboard`);
-
-  expect(challengesResponse.status()).toBe(401);
-  expect(leaderboardResponse.status()).toBe(401);
-
+async function assertChallengeIsInList(page: Page, title: string) {
   await page.goto("/challenges");
+  await page.getByRole("textbox", { name: /^Filter\b/i }).fill(title);
 
-  await expect(page).toHaveURL(/\/login/);
-  await expect(page.getByLabel(/^Email or username\b/i)).toBeVisible();
-});
+  const card = page.locator("article").filter({ hasText: title });
+  await expect(card).toBeVisible();
 
-test("4. registers and authenticates a new user with full navigation", async ({
+  return card;
+}
+
+test("1. Authentication full cycle: register -> logout -> deny protected access -> login -> allow protected access", async ({
   page,
 }) => {
-  const user = await registerUser(page, "register");
+  primaryUser = await registerUser(page, "primary");
 
   await expect(
     page.getByRole("link", { name: /\[ CHALLENGES \]/i }),
   ).toBeVisible();
 
-  await expect(
-    page.getByRole("link", { name: /\[ LEADERBOARD \]/i }),
-  ).toBeVisible();
-
-  await expect(page.getByRole("link", { name: user.username })).toBeVisible();
-});
-
-test("5. rejects duplicate or overlapping hidden control strings", async ({
-  page,
-}) => {
-  await loginSeedUser(page, "ada");
-
-  await page.goto("/create");
-
-  await page
-    .locator("#title")
-    .fill(`E2E Duplicate Controls ${Date.now()}`);
-  await page
-    .locator("#description")
-    .fill("Challenge used to test control string validation");
-  await page.locator("#secretPattern").fill("^cat$");
-  await page.locator("#matchingExample").fill("cat");
-  await page.locator("#nonMatchingExample").fill("dog");
-  await page.locator("#positiveControls").fill("cat\ncat");
-  await page.locator("#negativeControls").fill("dog");
-
-  await page.getByRole("button", { name: /Create riddle/i }).click();
-
-  await expect(
-    page.getByText(
-      /hidden matching strings must be unique|control strings must be unique/i,
-    ),
-  ).toBeVisible();
-
-  await expect(page).toHaveURL(/\/create/);
-});
-
-test("6. blocks anonymous access to the challenge creation page", async ({
-  page,
-}) => {
-  await page.goto("/create");
-
-  await expect(page).toHaveURL(/\/login/);
-  await expect(page.getByLabel(/^Email or username\b/i)).toBeVisible();
-});
-
-test("7. loads the riddle list after authentication", async ({ page }) => {
-  await loginSeedUser(page, "linus");
-
-  await expect(page.getByText("Riddle list")).toBeVisible();
-  await expect(page.getByRole("textbox", { name: /^Filter\b/i })).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: /Create riddle/i }),
-  ).toBeVisible();
-});
-
-test("8. displays the create riddle form with all required fields", async ({
-  page,
-}) => {
-  await loginSeedUser(page, "grace");
-  await page.goto("/create");
-
-  await expect(page.locator("#title")).toBeVisible();
-  await expect(page.locator("#description")).toBeVisible();
-  await expect(page.locator("#secretPattern")).toBeVisible();
-  await expect(page.locator("#matchingExample")).toBeVisible();
-  await expect(page.locator("#nonMatchingExample")).toBeVisible();
-  await expect(page.locator("#positiveControls")).toBeVisible();
-  await expect(page.locator("#negativeControls")).toBeVisible();
-});
-
-test("9. creates a regex riddle and opens its detail page", async ({
-  page,
-}) => {
-  await loginSeedUser(page, "ken");
-
-  const title = `E2E Cat ${Date.now()}`;
-
-  await createChallenge(page, title);
-
-  await expect(page.getByText("Secret regex", { exact: true })).toBeVisible();
-  await expect(page.getByText("hidden", { exact: true })).toBeVisible();
-  await expect(page.getByText("You cannot solve your own riddle.")).toBeVisible();
-});
-
-test("10. lets a different user solve a published riddle", async ({ page }) => {
-  await loginSeedUser(page, "margaret");
-
-  const title = `E2E Solve ${Date.now()}`;
-  const challengeUrl = await createChallenge(page, title);
-
   await page.getByRole("button", { name: /Logout/i }).click();
+  await expect(page).toHaveURL("/");
 
-  await loginSeedUser(page, "alan");
-  await page.goto(challengeUrl);
+  await assertProtectedAreasDenied(page);
 
-  await page.locator("#proposedPattern").fill("^cat$");
-  await page.getByRole("button", { name: /Submit attempt/i }).click();
+  await loginUser(page, primaryUser);
+  await assertProtectedAreasAllowed(page);
 
-  await expect(page.getByText("SOLVED", { exact: true }).first()).toBeVisible();
-  await expect(
-    page.getByText("You already solved this riddle."),
-  ).toBeVisible();
+  primaryStorageState = await page.context().storageState();
 });
 
-test("11. shows personal profile statistics for an authenticated user", async ({
-  page,
+test("2. Creation flow: create a valid riddle -> open detail -> find it in the challenge list", async ({
+  browser,
 }) => {
-  const user = await loginSeedUser(page, "ada");
+  const { context, page } = await openPrimaryPage(browser);
 
-  await page.goto("/profile");
+  try {
+    const title = uniqueTitle("E2E Creation Flow");
+    const createdChallenge = await createChallenge(page, buildChallengeData(title));
 
-  await expect(page.getByText("Your profile")).toBeVisible();
-  await expect(page.locator("#username")).toHaveValue(user.username);
-  await expect(page.getByText("Personal stats")).toBeVisible();
-  await expect(page.getByText("Created challenges")).toBeVisible();
-});
+    await expect(page.getByText("Secret regex", { exact: true })).toBeVisible();
+    await expect(page.getByText("hidden", { exact: true })).toBeVisible();
 
-test("12. loads the leaderboard page for an authenticated user", async ({
-  page,
-}) => {
-  await loginSeedUser(page, "linus");
+    const card = await assertChallengeIsInList(page, title);
+    await card.getByRole("link", { name: /\[ Open \]/i }).click();
 
-  await page.goto("/leaderboard");
-
-  await expect(page.getByText("[ Leaderboard ]", { exact: true })).toBeVisible();
-  await expect(
-    page.getByText(/No solved riddles yet|REGEXRIDDLE leaderboard/i),
-  ).toBeVisible();
-});
-
-test("13. shows remaining attempts and stops a player after five failed attempts", async ({
-  page,
-}) => {
-  await registerUser(page, "limit_author");
-  const title = `E2E Attempt Limit ${Date.now()}`;
-  const challengeUrl = await createChallenge(page, title);
-
-  await page.getByRole("button", { name: /Logout/i }).click();
-
-  await registerUser(page, "limit_player");
-  await page.goto(challengeUrl);
-
-  await expect(page.getByText("Attempts remaining: 5 / 5")).toBeVisible();
-
-  for (let index = 4; index >= 0; index -= 1) {
-    await page.locator("#proposedPattern").fill("^dog$");
-    await page.getByRole("button", { name: /Submit attempt/i }).click();
-    await expect(page.getByText(`Attempts remaining: ${index} / 5`)).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/challenges/${escapeRegExp(createdChallenge.id)}$`));
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  } finally {
+    await context.close();
   }
-
-  await expect(page.getByText("Game over! You have run out of attempts.")).toBeVisible();
 });
 
-test("14. keeps the daily creation quota even after deleting a riddle", async ({
+test("3. Creation validation: ensure visible examples are compatible with the secret regex", async ({
+  browser,
+}) => {
+  const { context, page } = await openPrimaryPage(browser);
+
+  try {
+    const title = uniqueTitle("E2E Invalid Public Examples");
+
+    await page.goto("/create");
+    await fillChallengeForm(
+      page,
+      buildChallengeData(title, {
+        secretPattern: "^cat$",
+        matchingExample: "dog",
+        nonMatchingExample: "fish",
+        positiveControls: "cat",
+        negativeControls: "dog\nfish",
+      }),
+    );
+
+    await page.getByRole("button", { name: /Create riddle/i }).click();
+
+    await expect(
+      page.getByText(/Positive example must match the secret regex/i),
+    ).toBeVisible();
+
+    await expect(page).toHaveURL(/\/create$/);
+    await assertChallengeIsNotInList(page, title);
+  } finally {
+    await context.close();
+  }
+});
+
+test("4. Hidden controls validation: prevent duplicate or overlapping control strings", async ({
+  browser,
+}) => {
+  const { context, page } = await openPrimaryPage(browser);
+
+  try {
+    const duplicateTitle = uniqueTitle("E2E Duplicate Controls");
+    const duplicateChallenge = buildChallengeData(duplicateTitle, {
+      positiveControls: "cat\ncat",
+      negativeControls: "dog",
+    });
+
+    await page.goto("/create");
+    await fillChallengeForm(page, duplicateChallenge);
+    await page.getByRole("button", { name: /Create riddle/i }).click();
+
+    await expect(
+      page.getByText(/Hidden matching strings must be unique/i),
+    ).toBeVisible();
+
+    const backendDuplicateResponse = await page.request.post(`${backendApiUrl}/challenges`, {
+      data: toCreateChallengePayload(duplicateChallenge),
+    });
+
+    expect(backendDuplicateResponse.status()).toBe(400);
+    await assertChallengeIsNotInList(page, duplicateTitle);
+
+    const overlappingTitle = uniqueTitle("E2E Overlapping Controls");
+    const overlappingChallenge = buildChallengeData(overlappingTitle, {
+      positiveControls: "cat",
+      negativeControls: "cat",
+    });
+
+    const backendOverlapResponse = await page.request.post(`${backendApiUrl}/challenges`, {
+      data: toCreateChallengePayload(overlappingChallenge),
+    });
+
+    expect(backendOverlapResponse.status()).toBe(400);
+    await assertChallengeIsNotInList(page, overlappingTitle);
+  } finally {
+    await context.close();
+  }
+});
+
+test("5. Daily creation limit: max 2 riddles can be created by one user in a single day", async ({
   page,
 }) => {
   await registerUser(page, "daily_limit");
 
-  const firstUrl = await createChallenge(page, `E2E Daily First ${Date.now()}`);
-  await page.goto("/create");
-  await createChallenge(page, `E2E Daily Second ${Date.now()}`);
+  await createChallenge(
+    page,
+    buildChallengeData(uniqueTitle("E2E Daily Limit First")),
+  );
 
-  await page.goto(firstUrl);
-  page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: /Delete riddle/i }).click();
-  await expect(page).toHaveURL(/\/challenges$/);
+  await createChallenge(
+    page,
+    buildChallengeData(uniqueTitle("E2E Daily Limit Second")),
+  );
+
+  const thirdTitle = uniqueTitle("E2E Daily Limit Third");
 
   await page.goto("/create");
-  await fillChallengeForm(page, `E2E Daily Third ${Date.now()}`);
+  await fillChallengeForm(page, buildChallengeData(thirdTitle));
   await page.getByRole("button", { name: /Create riddle/i }).click();
 
   await expect(
     page.getByText(/You can create up to 2 riddles per day/i),
   ).toBeVisible();
+
+  await expect(page).toHaveURL(/\/create$/);
+  await assertChallengeIsNotInList(page, thirdTitle);
 });
 
-test("15. lets the author delete a riddle and hides the deleted detail page", async ({
-  page,
+test("6. Deletion cascade: delete a riddle and remove its attempts and related data", async ({
+  browser,
 }) => {
-  await registerUser(page, "delete_author");
-  const title = `E2E Delete ${Date.now()}`;
-  const challengeUrl = await createChallenge(page, title);
+  const authorSession = await openSeedPage(browser, "ken");
+  const solverSession = await openSeedPage(browser, "alan");
 
-  await expect(page.getByText("You cannot solve your own riddle.")).toBeVisible();
+  try {
+    const title = uniqueTitle("E2E Delete Cascade");
+    const createdChallenge = await createChallenge(
+      authorSession.page,
+      buildChallengeData(title),
+    );
 
-  page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: /Delete riddle/i }).click();
-  await expect(page).toHaveURL(/\/challenges$/);
+    await solverSession.page.goto(createdChallenge.url);
+    await solverSession.page.locator("#proposedPattern").fill("^dog$");
+    await solverSession.page.getByRole("button", { name: /Submit attempt/i }).click();
 
-  await page.goto(challengeUrl);
-  await expect(page.getByText("Challenge not found.")).toBeVisible();
+    await expect(
+      solverSession.page.getByText("NOT SOLVED", { exact: true }).first(),
+    ).toBeVisible();
+
+    const attemptsBeforeDeleteResponse = await solverSession.page.request.get(
+      `${backendApiUrl}/challenges/${createdChallenge.id}/attempts/me`,
+    );
+
+    expect(attemptsBeforeDeleteResponse.ok()).toBeTruthy();
+
+    const attemptsBeforeDelete = (await attemptsBeforeDeleteResponse.json()) as {
+      attempts: unknown[];
+    };
+
+    expect(attemptsBeforeDelete.attempts.length).toBeGreaterThan(0);
+
+    await authorSession.page.goto(createdChallenge.url);
+    authorSession.page.once("dialog", (dialog) => dialog.accept());
+    await authorSession.page.getByRole("button", { name: /Delete riddle/i }).click();
+
+    await expect(authorSession.page).toHaveURL(/\/challenges$/);
+
+    await authorSession.page.goto(createdChallenge.url);
+    await expect(authorSession.page.getByText("Challenge not found.")).toBeVisible();
+
+    const attemptsAfterDeleteResponse = await solverSession.page.request.get(
+      `${backendApiUrl}/challenges/${createdChallenge.id}/attempts/me`,
+    );
+
+    expect(attemptsAfterDeleteResponse.ok()).toBeTruthy();
+
+    const attemptsAfterDelete = (await attemptsAfterDeleteResponse.json()) as {
+      attempts: unknown[];
+    };
+
+    expect(attemptsAfterDelete.attempts).toHaveLength(0);
+  } finally {
+    await authorSession.context.close();
+    await solverSession.context.close();
+  }
+});
+
+test("7. Ownership rule: creator cannot solve their own riddle", async ({
+  browser,
+}) => {
+  const { context, page } = await openSeedPage(browser, "linus");
+
+  try {
+    const title = uniqueTitle("E2E Own Riddle");
+    const createdChallenge = await createChallenge(page, buildChallengeData(title));
+
+    await expect(page.getByText("You cannot solve your own riddle.")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Submit attempt/i })).toHaveCount(0);
+
+    const response = await page.request.post(
+      `${backendApiUrl}/challenges/${createdChallenge.id}/attempts`,
+      {
+        data: {
+          proposedPattern: "^cat$",
+          flags: "",
+        },
+      },
+    );
+
+    expect(response.status()).toBe(403);
+
+    const body = (await response.json()) as {
+      error?: {
+        code?: string;
+        message?: string;
+      };
+    };
+
+    expect(body.error?.code).toBe("CANNOT_SOLVE_OWN_CHALLENGE");
+  } finally {
+    await context.close();
+  }
+});
+
+test("8. Solved persistence: after solving, reload keeps it solved and blocks further attempts", async ({
+  browser,
+}) => {
+  const authorSession = await openSeedPage(browser, "grace");
+  const solverSession = await openPrimaryPage(browser);
+
+  try {
+    const title = uniqueTitle("E2E Solved Persistence");
+    const createdChallenge = await createChallenge(
+      authorSession.page,
+      buildChallengeData(title),
+    );
+
+    await solverSession.page.goto(createdChallenge.url);
+    await expect(
+      solverSession.page.getByText("Attempts remaining: 5 / 5"),
+    ).toBeVisible();
+
+    await solverSession.page.locator("#proposedPattern").fill("^cat$");
+    await solverSession.page.getByRole("button", { name: /Submit attempt/i }).click();
+
+    await expect(
+      solverSession.page.getByText("SOLVED", { exact: true }).first(),
+    ).toBeVisible();
+
+    await expect(
+      solverSession.page.getByText("You already solved this riddle."),
+    ).toBeVisible();
+
+    await solverSession.page.reload();
+
+    await expect(
+      solverSession.page.getByText("You already solved this riddle."),
+    ).toBeVisible();
+
+    await expect(
+      solverSession.page.getByRole("button", { name: /Submit attempt/i }),
+    ).toHaveCount(0);
+
+    const secondAttemptResponse = await solverSession.page.request.post(
+      `${backendApiUrl}/challenges/${createdChallenge.id}/attempts`,
+      {
+        data: {
+          proposedPattern: "^cat$",
+          flags: "",
+        },
+      },
+    );
+
+    expect(secondAttemptResponse.status()).toBe(409);
+
+    const body = (await secondAttemptResponse.json()) as {
+      error?: {
+        code?: string;
+      };
+    };
+
+    expect(body.error?.code).toBe("CHALLENGE_ALREADY_SOLVED");
+  } finally {
+    await authorSession.context.close();
+    await solverSession.context.close();
+  }
+});
+
+test("9. Attempt limit: max 5 attempts per riddle before game over", async ({
+  browser,
+}) => {
+  const authorSession = await openSeedPage(browser, "margaret");
+  const solverSession = await openPrimaryPage(browser);
+
+  try {
+    const title = uniqueTitle("E2E Attempt Limit");
+    const createdChallenge = await createChallenge(
+      authorSession.page,
+      buildChallengeData(title),
+    );
+
+    await solverSession.page.goto(createdChallenge.url);
+
+    await expect(
+      solverSession.page.getByText("Attempts remaining: 5 / 5"),
+    ).toBeVisible();
+
+    for (let attemptNumber = 1; attemptNumber <= 5; attemptNumber += 1) {
+      const expectedRemaining = 5 - attemptNumber;
+
+      await solverSession.page.locator("#proposedPattern").fill("^dog$");
+      await solverSession.page.getByRole("button", { name: /Submit attempt/i }).click();
+
+      await expect(
+        solverSession.page.getByText(`Attempts remaining: ${expectedRemaining} / 5`),
+      ).toBeVisible();
+
+      await expect(
+        solverSession.page.getByText("NOT SOLVED", { exact: true }).first(),
+      ).toBeVisible();
+    }
+
+    await expect(
+      solverSession.page.getByText("Game over! You have run out of attempts."),
+    ).toBeVisible();
+
+    await expect(
+      solverSession.page.getByRole("button", { name: /Submit attempt/i }),
+    ).toHaveCount(0);
+
+    const sixthAttemptResponse = await solverSession.page.request.post(
+      `${backendApiUrl}/challenges/${createdChallenge.id}/attempts`,
+      {
+        data: {
+          proposedPattern: "^dog$",
+          flags: "",
+        },
+      },
+    );
+
+    expect(sixthAttemptResponse.status()).toBe(409);
+
+    const body = (await sixthAttemptResponse.json()) as {
+      error?: {
+        code?: string;
+      };
+    };
+
+    expect(body.error?.code).toBe("ATTEMPT_LIMIT_REACHED");
+  } finally {
+    await authorSession.context.close();
+    await solverSession.context.close();
+  }
+});
+
+test("10. Profile flow: upload avatar -> change username -> reload and verify persistence", async ({
+  browser,
+}) => {
+  const { context, page, user } = await openPrimaryPage(browser);
+
+  try {
+    await page.goto("/profile");
+
+    const avatarPng = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEUlEQVR4nGPgX1XxH4QZYAwASZYIwTnO4VoAAAAASUVORK5CYII=",
+      "base64",
+    );
+
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "avatar.png",
+      mimeType: "image/png",
+      buffer: avatarPng,
+    });
+
+    const uploadedAvatar = page.locator('img[alt$=" avatar"]');
+    await expect(uploadedAvatar).toBeVisible();
+
+    const uploadedAvatarSrc = await uploadedAvatar.getAttribute("src");
+    expect(uploadedAvatarSrc).toContain("/uploads/avatars/");
+
+    const updatedUsername = uniqueUsername("profile_update");
+
+    await page.locator("#username").fill(updatedUsername);
+    await page.getByRole("button", { name: /Save profile/i }).click();
+
+    await expect(page.getByText("Profile updated.")).toBeVisible();
+    await expect(page.getByRole("link", { name: updatedUsername })).toBeVisible();
+
+    await page.reload();
+
+    await expect(page.locator("#username")).toHaveValue(updatedUsername);
+    await expect(page.getByAltText(`${updatedUsername} avatar`)).toBeVisible();
+
+    const persistedAvatarSrc = await page
+      .getByAltText(`${updatedUsername} avatar`)
+      .getAttribute("src");
+
+    expect(persistedAvatarSrc).toContain("/uploads/avatars/");
+
+    primaryUser = {
+      ...user,
+      username: updatedUsername,
+    };
+
+    primaryStorageState = await page.context().storageState();
+  } finally {
+    await context.close();
+  }
 });
