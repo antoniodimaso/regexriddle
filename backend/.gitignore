@@ -5,5 +5,7 @@ dist/
 prisma/dev.db
 prisma/*.db
 prisma/*.db-journal
+prisma/*.db-shm
+prisma/*.db-wal
 uploads/*
 !uploads/.gitkeep

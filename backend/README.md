@@ -24,6 +24,9 @@ npm run db:seed
 npm run dev
 ```
 
+
+The default `.env` stores uploaded avatars under `backend/uploads/`. During E2E tests this root is overridden with `UPLOADS_ROOT_DIR`, so avatar files produced by the test suite are written under `teste2e/.runtime/uploads/` instead of the normal development folder.
+
 The backend runs on http://localhost:3000
 The API is available on http://localhost:3000/api
 To check whether it's running or not, go to http://localhost:3000/api/health

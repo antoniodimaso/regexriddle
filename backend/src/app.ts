@@ -27,7 +27,7 @@ export function createApp() {
     })
   );
   app.use(express.json({ limit: '64kb' }));
-  app.use('/uploads', express.static(resolve(process.cwd(), 'uploads'), { dotfiles: 'deny' }));
+  app.use('/uploads', express.static(resolve(process.cwd(), env.uploadsRootDirectory), { dotfiles: 'deny' }));
 
   app.use(
     session({

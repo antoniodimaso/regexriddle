@@ -9,7 +9,7 @@ To avoid making the solution obvious each challenge also has hidden control stri
 ## Project structure
 - `backend/` contains the REST API, authentication, database logic and regex checking.
 - `frontend/` contains the React single page application.
-- `teste2e/` contains the independent Playwright End-to-End test package. The actual specs are inside `teste2e/e2e/`.
+- `teste2e/` contains the independent Playwright End-to-End test package. The actual specs are inside `teste2e/e2e/`. The E2E runner uses its own temporary SQLite database, upload directory and log directory under `teste2e/.runtime/`, then removes them after the run.
 
 ## Setup
 Detailed setup instructions are available in:

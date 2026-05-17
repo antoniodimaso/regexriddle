@@ -4,9 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:e2e": "node --disable-warning=DEP0205 ./node_modules/@playwright/test/cli.js test",
-    "test:e2e:headed": "node --disable-warning=DEP0205 ./node_modules/@playwright/test/cli.js test --headed",
-    "install:browsers": "playwright install"
+    "test:e2e": "node ./scripts/run-e2e.mjs",
+    "test:e2e:headed": "node ./scripts/run-e2e.mjs --headed",
+    "install:browsers": "playwright install",
+    "prepare:runtime": "node ./scripts/prepare-e2e-runtime.mjs",
+    "cleanup:runtime": "node ./scripts/cleanup-e2e-runtime.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.60.0"

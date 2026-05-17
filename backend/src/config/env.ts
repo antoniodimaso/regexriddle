@@ -25,6 +25,7 @@ export const env = {
   frontendOrigin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173',
   regexTimeoutMs: readInt(process.env.REGEX_TIMEOUT_MS, 250),
   logDirectory: process.env.LOG_DIRECTORY ?? 'logs',
+  uploadsRootDirectory: process.env.UPLOADS_ROOT_DIR ?? 'uploads',
   sessionSecretRotationEnabled: readBoolean(process.env.SESSION_SECRET_ROTATION_ENABLED, true),
   sessionSecretRotationDays: Math.max(1, readInt(process.env.SESSION_SECRET_ROTATION_DAYS, 30)),
   sessionSecretRotationCheckMinutes: Math.max(

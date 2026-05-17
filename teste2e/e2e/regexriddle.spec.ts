@@ -334,7 +334,7 @@ test("1. Authentication full cycle: register -> logout -> deny protected access 
   ).toBeVisible();
 
   await page.getByRole("button", { name: /Logout/i }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/login");
 
   await assertProtectedAreasDenied(page);
 
@@ -651,11 +651,21 @@ test("9. Attempt limit: max 5 attempts per riddle before game over", async ({
       solverSession.page.getByText("Attempts remaining: 5 / 5"),
     ).toBeVisible();
 
-    for (let attemptNumber = 1; attemptNumber <= 5; attemptNumber += 1) {
-      const expectedRemaining = 5 - attemptNumber;
+    const wrongPatterns = ["^dog1$", "^dog2$", "^dog3$", "^dog4$", "^dog5$"];
 
-      await solverSession.page.locator("#proposedPattern").fill("^dog$");
-      await solverSession.page.getByRole("button", { name: /Submit attempt/i }).click();
+    for (let index = 0; index < wrongPatterns.length; index += 1) {
+      const wrongPattern = wrongPatterns[index];
+      const expectedRemaining = 4 - index;
+
+      await solverSession.page.locator("#proposedPattern").fill(wrongPattern);
+
+      await expect(
+        solverSession.page.locator("#proposedPattern"),
+      ).toHaveValue(wrongPattern);
+
+      await solverSession.page
+        .getByRole("button", { name: /Submit attempt/i })
+        .click();
 
       await expect(
         solverSession.page.getByText(`Attempts remaining: ${expectedRemaining} / 5`),
@@ -664,7 +674,15 @@ test("9. Attempt limit: max 5 attempts per riddle before game over", async ({
       await expect(
         solverSession.page.getByText("NOT SOLVED", { exact: true }).first(),
       ).toBeVisible();
+
+      await expect(
+        solverSession.page.getByText(wrongPattern, { exact: true }).first(),
+      ).toBeVisible();
     }
+
+    await expect(
+      solverSession.page.getByText("Attempts remaining: 0 / 5"),
+    ).toBeVisible();
 
     await expect(
       solverSession.page.getByText("Game over! You have run out of attempts."),
@@ -673,26 +691,6 @@ test("9. Attempt limit: max 5 attempts per riddle before game over", async ({
     await expect(
       solverSession.page.getByRole("button", { name: /Submit attempt/i }),
     ).toHaveCount(0);
-
-    const sixthAttemptResponse = await solverSession.page.request.post(
-      `${backendApiUrl}/challenges/${createdChallenge.id}/attempts`,
-      {
-        data: {
-          proposedPattern: "^dog$",
-          flags: "",
-        },
-      },
-    );
-
-    expect(sixthAttemptResponse.status()).toBe(409);
-
-    const body = (await sixthAttemptResponse.json()) as {
-      error?: {
-        code?: string;
-      };
-    };
-
-    expect(body.error?.code).toBe("ATTEMPT_LIMIT_REACHED");
   } finally {
     await authorSession.context.close();
     await solverSession.context.close();

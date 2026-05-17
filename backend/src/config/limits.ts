@@ -13,4 +13,6 @@ export const ALLOWED_REGEX_FLAGS = /^[imu]*$/;
 
 export const MAX_AVATAR_UPLOAD_BYTES = 1024 * 1024;
 export const ALLOWED_AVATAR_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
-export const AVATAR_UPLOAD_DIR = 'uploads/avatars';
+export const AVATAR_PUBLIC_ROOT = 'uploads';
+export const AVATAR_UPLOAD_SUBDIRECTORY = 'avatars';
+export const AVATAR_PUBLIC_DIR = `${AVATAR_PUBLIC_ROOT}/${AVATAR_UPLOAD_SUBDIRECTORY}`;

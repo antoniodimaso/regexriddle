@@ -2,7 +2,12 @@ import type { Express } from 'express';
 import { randomUUID } from 'node:crypto';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
-import { ALLOWED_AVATAR_MIME_TYPES, AVATAR_UPLOAD_DIR } from '../../config/limits.js';
+import { env } from '../../config/env.js';
+import {
+  ALLOWED_AVATAR_MIME_TYPES,
+  AVATAR_PUBLIC_DIR,
+  AVATAR_UPLOAD_SUBDIRECTORY
+} from '../../config/limits.js';
 import { ApiError } from '../../shared/errors/apiError.js';
 import {
   sanitizeAvatarImage,
@@ -44,15 +49,15 @@ export async function storeAvatarFile(userId: string, file: Express.Multer.File)
 
   const sanitizedBuffer = await sanitizeAvatarImage(file.buffer);
   const filename = `${userId}-${Date.now()}-${randomUUID()}${SANITIZED_AVATAR_EXTENSION}`;
-  const relativePath = join(AVATAR_UPLOAD_DIR, filename).replaceAll('\\', '/');
-  const absoluteDirectory = join(process.cwd(), AVATAR_UPLOAD_DIR);
-  const absolutePath = join(process.cwd(), relativePath);
+  const publicPath = `/${AVATAR_PUBLIC_DIR}/${filename}`;
+  const absoluteDirectory = join(process.cwd(), env.uploadsRootDirectory, AVATAR_UPLOAD_SUBDIRECTORY);
+  const absolutePath = join(absoluteDirectory, filename);
 
   await mkdir(absoluteDirectory, { recursive: true });
   await writeFile(absolutePath, sanitizedBuffer);
 
   return {
-    avatarUrl: `/${relativePath}`,
+    avatarUrl: publicPath,
     detectedMimeType,
     storedMimeType: SANITIZED_AVATAR_MIME_TYPE,
     storedSizeBytes: sanitizedBuffer.byteLength
@@ -62,14 +67,14 @@ export async function storeAvatarFile(userId: string, file: Express.Multer.File)
 function getStoredAvatarAbsolutePath(avatarUrl?: string | null): string | null {
   if (!avatarUrl) return null;
 
-  const expectedPrefix = `/${AVATAR_UPLOAD_DIR}/`;
+  const expectedPrefix = `/${AVATAR_PUBLIC_DIR}/`;
   if (!avatarUrl.startsWith(expectedPrefix)) return null;
 
   const filename = basename(avatarUrl);
   if (!filename || filename !== avatarUrl.slice(expectedPrefix.length)) return null;
   if (!filename.endsWith(SANITIZED_AVATAR_EXTENSION)) return null;
 
-  return join(process.cwd(), AVATAR_UPLOAD_DIR, filename);
+  return join(process.cwd(), env.uploadsRootDirectory, AVATAR_UPLOAD_SUBDIRECTORY, filename);
 }
 
 export async function deleteStoredAvatarFile(avatarUrl?: string | null, replacementAvatarUrl?: string | null): Promise<void> {
