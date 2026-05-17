@@ -1,5 +1,5 @@
 # Introduction
-Full-stack web application **WEBTECH'S REGEXRIDDLE**.
+Full-stack web application REGEXRIDDLE.
 
 The idea is simple: each challenge hides a regular expression.  
 The creator gives one example that matches it and one example that does not. Other users have to uncover the rule and submit their own regex.
