@@ -33,20 +33,23 @@ Install the E2E dependencies from this folder:
 npm install
 ```
 
-Install the Playwright browsers the first time you run the suite:
+Install the Playwright browsers (if launching for the first time):
 
 ```bash
 npm run install:browsers
 ```
 
-Run the tests:
+Run tests:
 
 ```bash
 npm run test:e2e
 ```
 
-Run the tests with the browser visible:
+# NOTE
+It is also possible to run tests with visible browser by using the following command:
 
 ```bash
 npm run test:e2e:headed
 ```
+
+It is however prone to breaking and seems to fail at times when "npm run test:e2e" instead works without issue.

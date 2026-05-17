@@ -3,7 +3,7 @@ import bcrypt from "bcrypt";
 
 const prisma = new PrismaClient();
 
-const DEMO_PASSWORD = "Password123!";
+const DEMO_PASSWORD = "Password123";
 
 type SeedChallengeInput = {
   authorId: string;
@@ -83,55 +83,82 @@ async function main() {
 
   console.log("Creating users...");
 
-  const ada = await prisma.user.create({
+  const tedHatty = await prisma.user.create({
     data: {
-      username: "ada",
-      email: "ada@regexriddle.dev",
+      username: "TedHatty",
+      email: "tedhatty@regexriddle.com",
       passwordHash,
       avatarUrl: null
     }
   });
 
-  const linus = await prisma.user.create({
+  const kiferX = await prisma.user.create({
     data: {
-      username: "linus",
-      email: "linus@regexriddle.dev",
+      username: "kiferX",
+      email: "kiferx@regexriddle.com",
       passwordHash,
       avatarUrl: null
     }
   });
 
-  const grace = await prisma.user.create({
+  const wedgeridoo = await prisma.user.create({
     data: {
-      username: "grace",
-      email: "grace@regexriddle.dev",
+      username: "Wedgeridoo",
+      email: "wedgeridoo@regexriddle.com",
       passwordHash,
       avatarUrl: null
     }
   });
 
-  const ken = await prisma.user.create({
+  const alessio = await prisma.user.create({
     data: {
-      username: "ken",
-      email: "ken@regexriddle.dev",
+      username: "Alessio",
+      email: "alessio@regexriddle.com",
       passwordHash,
       avatarUrl: null
     }
   });
 
-  const margaret = await prisma.user.create({
+  const francescoGolino = await prisma.user.create({
     data: {
-      username: "margaret",
-      email: "margaret@regexriddle.dev",
+      username: "FrancescoGolino",
+      email: "francescogolino@regexriddle.com",
       passwordHash,
       avatarUrl: null
     }
   });
 
-  const alan = await prisma.user.create({
+  const garbu = await prisma.user.create({
     data: {
-      username: "alan",
-      email: "alan@regexriddle.dev",
+      username: "Garbu",
+      email: "garbu@regexriddle.com",
+      passwordHash,
+      avatarUrl: null
+    }
+  });
+
+  const mortadello = await prisma.user.create({
+    data: {
+      username: "Mortadello",
+      email: "mortadello@regexriddle.com",
+      passwordHash,
+      avatarUrl: null
+    }
+  });
+
+  const alexandrix = await prisma.user.create({
+    data: {
+      username: "Alexandrix",
+      email: "alexandrix@regexriddle.com",
+      passwordHash,
+      avatarUrl: null
+    }
+  });
+
+  const denom = await prisma.user.create({
+    data: {
+      username: "Denom",
+      email: "denom@regexriddle.com",
       passwordHash,
       avatarUrl: null
     }
@@ -140,7 +167,7 @@ async function main() {
   console.log("Creating challenges...");
 
   const onlyNumbers = await createChallenge({
-    authorId: ada.id,
+    authorId: tedHatty.id,
     title: "Only numbers",
     description: "Find the pattern that accepts strings made only of digits.",
     secretPattern: "^[0-9]+$",
@@ -151,7 +178,7 @@ async function main() {
   });
 
   const lowercaseWord = await createChallenge({
-    authorId: linus.id,
+    authorId: kiferX.id,
     title: "Lowercase word",
     description: "This riddle accepts simple lowercase words only.",
     secretPattern: "^[a-z]+$",
@@ -162,7 +189,7 @@ async function main() {
   });
 
   const italianPhone = await createChallenge({
-    authorId: grace.id,
+    authorId: wedgeridoo.id,
     title: "Italian mobile number",
     description: "Recognize a compact Italian-style mobile number.",
     secretPattern: "^3[0-9]{9}$",
@@ -173,7 +200,7 @@ async function main() {
   });
 
   const hexColor = await createChallenge({
-    authorId: ken.id,
+    authorId: alessio.id,
     title: "Hex color",
     description: "Match six-digit hexadecimal color codes.",
     secretPattern: "^#[0-9A-Fa-f]{6}$",
@@ -184,7 +211,7 @@ async function main() {
   });
 
   const slug = await createChallenge({
-    authorId: margaret.id,
+    authorId: francescoGolino.id,
     title: "URL slug",
     description: "Accept clean lowercase slugs separated by hyphens.",
     secretPattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -195,7 +222,7 @@ async function main() {
   });
 
   const productCode = await createChallenge({
-    authorId: alan.id,
+    authorId: garbu.id,
     title: "Product code",
     description: "Find the format of a short warehouse product code.",
     secretPattern: "^[A-Z]{3}-[0-9]{4}$",
@@ -206,7 +233,7 @@ async function main() {
   });
 
   const dateIso = await createChallenge({
-    authorId: ada.id,
+    authorId: tedHatty.id,
     title: "ISO date",
     description: "Accept dates written in a compact year-month-day format.",
     secretPattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
@@ -217,7 +244,7 @@ async function main() {
   });
 
   const username = await createChallenge({
-    authorId: linus.id,
+    authorId: kiferX.id,
     title: "Username",
     description: "Accept usernames made of letters, numbers and underscores.",
     secretPattern: "^[A-Za-z][A-Za-z0-9_]{2,15}$",
@@ -229,9 +256,9 @@ async function main() {
 
   console.log("Creating attempts...");
 
-  // Ada solves several riddles efficiently
+  // TedHatty solves several riddles efficiently
   await createAttempt({
-    userId: ada.id,
+    userId: tedHatty.id,
     challengeId: lowercaseWord.id,
     proposedPattern: "^[a-z]+$",
     positiveMatchedCount: 5,
@@ -242,7 +269,7 @@ async function main() {
   });
 
   await createAttempt({
-    userId: ada.id,
+    userId: tedHatty.id,
     challengeId: hexColor.id,
     proposedPattern: "^#[0-9A-Fa-f]{6}$",
     positiveMatchedCount: 4,
@@ -253,7 +280,7 @@ async function main() {
   });
 
   await createAttempt({
-    userId: ada.id,
+    userId: tedHatty.id,
     challengeId: productCode.id,
     proposedPattern: "^[A-Z]{3}-[0-9]{4}$",
     positiveMatchedCount: 4,
@@ -263,9 +290,9 @@ async function main() {
     isSolved: true
   });
 
-  // Grace solves some, with one previous failed attempt
+  // Wedgeridoo solves some riddles, with one previous failed attempt
   await createAttempt({
-    userId: grace.id,
+    userId: wedgeridoo.id,
     challengeId: onlyNumbers.id,
     proposedPattern: "[0-9]+",
     positiveMatchedCount: 5,
@@ -276,7 +303,7 @@ async function main() {
   });
 
   await createAttempt({
-    userId: grace.id,
+    userId: wedgeridoo.id,
     challengeId: onlyNumbers.id,
     proposedPattern: "^[0-9]+$",
     positiveMatchedCount: 5,
@@ -287,7 +314,7 @@ async function main() {
   });
 
   await createAttempt({
-    userId: grace.id,
+    userId: wedgeridoo.id,
     challengeId: slug.id,
     proposedPattern: "^[a-z0-9]+(-[a-z0-9]+)*$",
     positiveMatchedCount: 4,
@@ -298,7 +325,7 @@ async function main() {
   });
 
   await createAttempt({
-    userId: grace.id,
+    userId: wedgeridoo.id,
     challengeId: username.id,
     proposedPattern: "^[A-Za-z][A-Za-z0-9_]{2,15}$",
     positiveMatchedCount: 4,
@@ -308,9 +335,9 @@ async function main() {
     isSolved: true
   });
 
-  // Ken has mixed results
+  // Alessio has mixed results
   await createAttempt({
-    userId: ken.id,
+    userId: alessio.id,
     challengeId: lowercaseWord.id,
     proposedPattern: "^[a-z]*$",
     positiveMatchedCount: 5,
@@ -321,7 +348,7 @@ async function main() {
   });
 
   await createAttempt({
-    userId: ken.id,
+    userId: alessio.id,
     challengeId: lowercaseWord.id,
     proposedPattern: "^[a-z]+$",
     positiveMatchedCount: 5,
@@ -332,7 +359,7 @@ async function main() {
   });
 
   await createAttempt({
-    userId: ken.id,
+    userId: alessio.id,
     challengeId: dateIso.id,
     proposedPattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
     positiveMatchedCount: 4,
@@ -342,9 +369,9 @@ async function main() {
     isSolved: true
   });
 
-  // Margaret solves one and fails one
+  // FrancescoGolino solves a couple of riddles
   await createAttempt({
-    userId: margaret.id,
+    userId: francescoGolino.id,
     challengeId: italianPhone.id,
     proposedPattern: "^3[0-9]{9}$",
     positiveMatchedCount: 4,
@@ -355,7 +382,7 @@ async function main() {
   });
 
   await createAttempt({
-    userId: margaret.id,
+    userId: francescoGolino.id,
     challengeId: hexColor.id,
     proposedPattern: "^#[0-9a-f]{6}$",
     flags: "i",
@@ -366,9 +393,9 @@ async function main() {
     isSolved: true
   });
 
-  // Alan has several attempts, not all solved
+  // Garbu has several attempts, not all solved
   await createAttempt({
-    userId: alan.id,
+    userId: garbu.id,
     challengeId: slug.id,
     proposedPattern: "^[a-z0-9-]+$",
     positiveMatchedCount: 4,
@@ -379,7 +406,7 @@ async function main() {
   });
 
   await createAttempt({
-    userId: alan.id,
+    userId: garbu.id,
     challengeId: slug.id,
     proposedPattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$",
     positiveMatchedCount: 4,
@@ -390,7 +417,7 @@ async function main() {
   });
 
   await createAttempt({
-    userId: alan.id,
+    userId: garbu.id,
     challengeId: onlyNumbers.id,
     proposedPattern: "^\\d+$",
     positiveMatchedCount: 5,
@@ -400,9 +427,9 @@ async function main() {
     isSolved: true
   });
 
-  // Linus solves a couple
+  // kiferX solves a couple
   await createAttempt({
-    userId: linus.id,
+    userId: kiferX.id,
     challengeId: productCode.id,
     proposedPattern: "^[A-Z]{3}-[0-9]{4}$",
     positiveMatchedCount: 4,
@@ -413,9 +440,43 @@ async function main() {
   });
 
   await createAttempt({
-    userId: linus.id,
+    userId: kiferX.id,
     challengeId: italianPhone.id,
     proposedPattern: "^3[0-9]{9}$",
+    positiveMatchedCount: 4,
+    negativeCorrectCount: 4,
+    totalPositive: 4,
+    totalNegative: 4,
+    isSolved: true
+  });
+
+  // A few lighter demo attempts from the extra users
+  await createAttempt({
+    userId: mortadello.id,
+    challengeId: hexColor.id,
+    proposedPattern: "^#[0-9A-Fa-f]{6}$",
+    positiveMatchedCount: 4,
+    negativeCorrectCount: 5,
+    totalPositive: 4,
+    totalNegative: 5,
+    isSolved: true
+  });
+
+  await createAttempt({
+    userId: alexandrix.id,
+    challengeId: dateIso.id,
+    proposedPattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+    positiveMatchedCount: 4,
+    negativeCorrectCount: 4,
+    totalPositive: 4,
+    totalNegative: 4,
+    isSolved: true
+  });
+
+  await createAttempt({
+    userId: denom.id,
+    challengeId: username.id,
+    proposedPattern: "^[A-Za-z][A-Za-z0-9_]{2,15}$",
     positiveMatchedCount: 4,
     negativeCorrectCount: 4,
     totalPositive: 4,
