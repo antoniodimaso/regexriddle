@@ -9,6 +9,7 @@ import { LeaderboardPage } from "./pages/LeaderboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProfilePage } from "./pages/ProfilePage";
+import { PublicUserProfilePage } from "./pages/PublicUserProfilePage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
 import { PublicOnlyRoute } from "./routes/PublicOnlyRoute";
@@ -34,7 +35,8 @@ const router = createBrowserRouter([
           { path: "challenges/:id", element: <ChallengeDetailPage /> },
           { path: "leaderboard", element: <LeaderboardPage /> },
           { path: "create", element: <CreateChallengePage /> },
-          { path: "profile", element: <ProfilePage /> }
+          { path: "profile", element: <ProfilePage /> },
+          { path: "users/:username", element: <PublicUserProfilePage /> }
         ]
       },
       { path: "*", element: <NotFoundPage /> }

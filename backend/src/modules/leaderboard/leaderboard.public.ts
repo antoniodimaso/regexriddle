@@ -5,5 +5,6 @@ export type UserStatsRecord = Awaited<ReturnType<typeof getMyStatsForUser>>;
 
 export const leaderboardPublicApi = {
   getLeaderboardEntries,
-  getMyStatsForUser
+  getMyStatsForUser,
+  getStatsForUser: getMyStatsForUser
 };

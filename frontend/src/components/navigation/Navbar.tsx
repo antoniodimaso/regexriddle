@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { AsciiLogo } from "../common/AsciiLogo";
 import { Button } from "../common/Button";
+import { UserIdentity } from "../users/UserIdentity";
 import styles from "./Navbar.module.css";
 
 const publicNavItems = [
@@ -50,9 +51,7 @@ export function Navbar() {
         <div className={styles.authArea}>
           {isAuthenticated ? (
             <>
-              <NavLink className={styles.userLink} to="/profile">
-                {user?.username ?? "PROFILE"}
-              </NavLink>
+              <UserIdentity user={user} to="/profile" />
               <Button variant="ghost" onClick={handleLogout}>
                 Logout
               </Button>

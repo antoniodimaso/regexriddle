@@ -50,7 +50,7 @@ export function LeaderboardPage() {
 
       {!isLoading && !error ? (
         <TerminalPanel title="Leaderboard">
-          <LeaderboardTable entries={entries} currentUsername={user?.username} />
+          <LeaderboardTable entries={entries} currentUserId={user?.id} />
         </TerminalPanel>
       ) : null}
     </PageStack>

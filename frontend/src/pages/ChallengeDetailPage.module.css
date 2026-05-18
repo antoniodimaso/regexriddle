@@ -68,3 +68,10 @@
   line-height: 1.7;
   margin: 0;
 }
+
+.authorLine {
+  align-items: center;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}

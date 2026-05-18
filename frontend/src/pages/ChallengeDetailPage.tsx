@@ -13,6 +13,7 @@ import { Button } from "../components/common/Button";
 import { DescriptionList } from "../components/common/DescriptionList";
 import { Spinner } from "../components/common/Spinner";
 import { TerminalPanel } from "../components/common/TerminalPanel";
+import { UserIdentity } from "../components/users/UserIdentity";
 import { PageStack } from "../components/layout/PageStack";
 import type { Attempt, Challenge, ChallengePlayState } from "../types/challenge";
 import { formatDate } from "../utils/format";
@@ -129,7 +130,6 @@ export function ChallengeDetailPage() {
     return <Alert tone="danger">Riddle not found.</Alert>;
   }
 
-  const author = challenge.author?.username ?? "unknown";
   const playState = challenge.playState;
   const blockedMessage = getBlockedMessage(playState);
 
@@ -143,8 +143,8 @@ export function ChallengeDetailPage() {
             <div className={styles.titleRow}>
               <div>
                 <h1>{challenge.title}</h1>
-                <p>
-                  Author: <span>{author}</span>
+                <p className={styles.authorLine}>
+                  Author: <UserIdentity user={challenge.author} />
                 </p>
               </div>
 

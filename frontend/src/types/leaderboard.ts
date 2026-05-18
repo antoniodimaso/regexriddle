@@ -13,3 +13,8 @@ export type UserStats = {
   solvedCount: number;
   averageAttemptsPerSolved: number;
 };
+
+export type PublicUserProfile = {
+  user: PublicUser;
+  stats: UserStats;
+};

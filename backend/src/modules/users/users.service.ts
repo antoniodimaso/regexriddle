@@ -6,6 +6,7 @@ import {
   createUser,
   findUserById,
   findUserByLogin,
+  findUserByUsername,
   updateUserAvatar,
   updateUserProfile
 } from './users.repository.js';
@@ -22,6 +23,10 @@ export async function getUserForAuthentication(emailOrUsername: string) {
 
 export async function getPublicUserById(userId: string) {
   return findUserById(userId);
+}
+
+export async function getPublicUserByUsername(username: string) {
+  return findUserByUsername(username);
 }
 
 export async function updateOwnProfile(userId: string, input: { username?: string }) {

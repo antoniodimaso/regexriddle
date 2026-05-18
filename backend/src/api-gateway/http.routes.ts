@@ -8,7 +8,7 @@ import { createAttempt, getMyAttemptsForChallenge } from './controllers/attempts
 import { login, logout, me, register } from './controllers/auth.controller.js';
 import { createChallenge, deleteChallenge, getChallenge, listChallenges } from './controllers/challenges.controller.js';
 import { getLeaderboard, getMyStats } from './controllers/leaderboard.controller.js';
-import { updateProfile, uploadAvatar } from './controllers/users.controller.js';
+import { getPublicUserProfile, updateProfile, uploadAvatar } from './controllers/users.controller.js';
 
 export const apiRoutes = Router();
 
@@ -41,3 +41,4 @@ apiRoutes.post(
   avatarUpload.single('avatar'),
   asyncHandler(uploadAvatar)
 );
+apiRoutes.get('/users/:username', requireAuth, asyncHandler(getPublicUserProfile));

@@ -10,6 +10,7 @@ import { LoadState } from "../components/common/LoadState";
 import { TerminalPanel } from "../components/common/TerminalPanel";
 import { PageStack } from "../components/layout/PageStack";
 import { AvatarUploader } from "../components/profile/AvatarUploader";
+import { UserIdentity } from "../components/users/UserIdentity";
 import { useAuth } from "../hooks/useAuth";
 import type { UserStats } from "../types/leaderboard";
 import { compactNumber } from "../utils/format";
@@ -100,7 +101,7 @@ export function ProfilePage() {
               value={email}
               readOnly
               disabled
-              hint="If you wish to change your email, please contact support."
+              hint="Your email is private and only visible here."
             />
 
             <Button type="submit" disabled={isSaving}>
@@ -125,6 +126,13 @@ export function ProfilePage() {
             ]}
           />
         ) : null}
+      </TerminalPanel>
+
+      <TerminalPanel title="Public identity">
+        <div className={styles.profileHeader}>
+          <UserIdentity user={user} />
+          <p>This is how other players see your avatar and username across REGEXRIDDLE.</p>
+        </div>
       </TerminalPanel>
     </PageStack>
   );

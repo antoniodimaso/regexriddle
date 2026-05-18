@@ -1,11 +1,19 @@
 import type { Request, Response } from 'express';
 import { publishAuditLog } from '../../modules/audit/audit.public.js';
-import { updateProfileSchema } from '../../modules/users/users.schemas.js';
 import { usersPublicApi } from '../../modules/users/users.public.js';
+import { profileUsernameParamSchema, updateProfileSchema } from '../../modules/users/users.schemas.js';
 import { ApiError } from '../../shared/errors/apiError.js';
+import { buildPublicUserProfileDto } from '../composers/user.composer.js';
 import { toUserDto } from '../dto/user.dto.js';
 import { publishCommandEvents } from '../domainEvents.js';
 import { requireAuthenticatedUser } from '../requestContext.js';
+
+export async function getPublicUserProfile(req: Request, res: Response) {
+  const { username } = profileUsernameParamSchema.parse(req.params);
+  const profile = await buildPublicUserProfileDto(username);
+
+  res.json({ profile });
+}
 
 export async function updateProfile(req: Request, res: Response) {
   const userId = requireAuthenticatedUser(req);

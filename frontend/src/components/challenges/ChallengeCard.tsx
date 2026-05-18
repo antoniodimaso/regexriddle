@@ -1,12 +1,11 @@
 import { Link } from "react-router-dom";
 import type { Challenge } from "../../types/challenge";
 import { Badge } from "../common/Badge";
+import { UserIdentity } from "../users/UserIdentity";
 import { ChallengeExamples } from "./ChallengeExamples";
 import styles from "./ChallengeCard.module.css";
 
 export function ChallengeCard({ challenge }: { challenge: Challenge }) {
-  const author = challenge.author?.username ?? "unknown";
-
   return (
     <article className={styles.card}>
       <header className={styles.header}>
@@ -30,7 +29,9 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
       />
 
       <footer className={styles.footer}>
-        <span>by {author}</span>
+        <span className={styles.authorLine}>
+          by <UserIdentity user={challenge.author} />
+        </span>
         <Link to={`/challenges/${challenge.id}`}>[ Open ]</Link>
       </footer>
     </article>

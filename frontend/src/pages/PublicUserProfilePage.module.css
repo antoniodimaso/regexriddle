@@ -1,0 +1,14 @@
+.profileHeader {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  justify-content: space-between;
+}
+
+.profileHeader p {
+  color: var(--color-muted);
+  line-height: 1.7;
+  margin: 0;
+  max-width: 34rem;
+}

@@ -16,6 +16,10 @@ export function findUserById(id: string) {
   return prisma.user.findUnique({ where: { id } });
 }
 
+export function findUserByUsername(username: string) {
+  return prisma.user.findUnique({ where: { username } });
+}
+
 export function updateUserProfile(id: string, data: { username?: string }) {
   return prisma.user.update({
     where: { id },

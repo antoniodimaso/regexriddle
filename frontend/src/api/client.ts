@@ -98,6 +98,8 @@ export function toUserMessage(error: unknown): string {
         return "Only the author can delete this riddle.";
       case "CHALLENGE_NOT_FOUND":
         return "Challenge not found.";
+      case "USER_NOT_FOUND":
+        return "User not found.";
       case "INVALID_CREDENTIALS":
         return "Invalid email, username or password.";
       case "UPLOAD_ERROR":
