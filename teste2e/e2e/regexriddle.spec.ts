@@ -179,6 +179,15 @@ function getChallengeIdFromUrl(url: string) {
   return challengeId;
 }
 
+async function expectNavbarProfileLink(page: Page, username: string) {
+  const navbarProfileLink = page
+    .getByRole("banner")
+    .getByRole("link", { name: username });
+
+  await expect(navbarProfileLink).toBeVisible();
+  await expect(navbarProfileLink).toHaveAttribute("href", "/profile");
+}
+
 async function registerUser(page: Page, user: TestUser) {
   await page.goto("/register");
   await page.getByLabel(/^Username\b/i).fill(user.username);
@@ -187,7 +196,7 @@ async function registerUser(page: Page, user: TestUser) {
   await page.getByRole("button", { name: /Create account/i }).click();
 
   await expect(page).toHaveURL(/\/challenges$/);
-  await expect(page.getByRole("link", { name: user.username })).toBeVisible();
+  await expectNavbarProfileLink(page, user.username);
 
   return user;
 }
@@ -199,7 +208,7 @@ async function loginUser(page: Page, user: TestUser) {
   await page.getByRole("button", { name: /Login/i }).click();
 
   await expect(page).toHaveURL(/\/challenges$/);
-  await expect(page.getByRole("link", { name: user.username })).toBeVisible();
+  await expectNavbarProfileLink(page, user.username);
 }
 
 async function loginSeedUser(page: Page, userKey: SeedUserKey) {
@@ -211,7 +220,7 @@ async function loginSeedUser(page: Page, userKey: SeedUserKey) {
   await page.getByRole("button", { name: /Login/i }).click();
 
   await expect(page).toHaveURL(/\/challenges$/);
-  await expect(page.getByRole("link", { name: user.username })).toBeVisible();
+  await expectNavbarProfileLink(page, user.username);
 
   return user;
 }
@@ -526,15 +535,9 @@ test("5. Daily creation limit: max 2 riddles can be created by one user in a sin
 }) => {
   await registerUser(page, testUsers.dailyLimit);
 
-  await createChallenge(
-    page,
-    buildChallengeData(testTitles.dailyLimitFirst),
-  );
+  await createChallenge(page, buildChallengeData(testTitles.dailyLimitFirst));
 
-  await createChallenge(
-    page,
-    buildChallengeData(testTitles.dailyLimitSecond),
-  );
+  await createChallenge(page, buildChallengeData(testTitles.dailyLimitSecond));
 
   await page.goto("/create");
   await fillChallengeForm(page, buildChallengeData(testTitles.dailyLimitThird));
@@ -832,9 +835,7 @@ test("10. Profile flow: upload avatar -> change username -> reload and verify pe
     await page.getByRole("button", { name: /Save profile/i }).click();
 
     await expect(page.getByText("Profile updated.")).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: testProfile.updatedUsername }),
-    ).toBeVisible();
+    await expectNavbarProfileLink(page, testProfile.updatedUsername);
 
     await page.reload();
 
