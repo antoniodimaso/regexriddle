@@ -21,9 +21,6 @@ apiRoutes.post('/auth/login', rateLimit(RATE_LIMITS.login), asyncHandler(login))
 apiRoutes.post('/auth/logout', asyncHandler(logout));
 apiRoutes.get('/auth/me', asyncHandler(me));
 
-// Backward-compatible alias kept for existing frontend/client calls.
-apiRoutes.patch('/auth/me', requireAuth, asyncHandler(updateProfile));
-
 apiRoutes.get('/challenges', requireAuth, asyncHandler(listChallenges));
 apiRoutes.post('/challenges', requireAuth, rateLimit(RATE_LIMITS.createChallenge), asyncHandler(createChallenge));
 apiRoutes.get('/challenges/:id', requireAuth, asyncHandler(getChallenge));

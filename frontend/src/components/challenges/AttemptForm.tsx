@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { challengeApi } from "../../api/challengeApi";
 import { toUserMessage } from "../../api/client";
+import { MAX_REGEX_FLAGS_LENGTH } from "../../config/limits";
 import type { Attempt, ChallengePlayState } from "../../types/challenge";
 import { ActionRow } from "../common/ActionRow";
 import { Alert } from "../common/Alert";
@@ -88,7 +89,7 @@ export function AttemptForm({ challengeId, onAttemptCreated }: Props) {
             value={form.flags}
             onChange={(event) => updateField("flags", event.currentTarget.value)}
             placeholder="i"
-            maxLength={8}
+            maxLength={MAX_REGEX_FLAGS_LENGTH}
             hint="Optional. Supported flags: i, m, u."
           />
 

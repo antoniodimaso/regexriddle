@@ -1,5 +1,5 @@
 import { apiRequest } from "./client";
-import type { Attempt, AttemptPayload, AttemptResponse, Challenge, CreateChallengePayload } from "../types/challenge";
+import type { AttemptPayload, AttemptResponse, Challenge, CreateChallengePayload } from "../types/challenge";
 
 export const challengeApi = {
   async listChallenges() {
@@ -30,10 +30,5 @@ export const challengeApi = {
       method: "POST",
       body: payload
     });
-  },
-
-  async getMyAttempts(challengeId: string) {
-    const data = await apiRequest<{ attempts: Attempt[] }>(`/challenges/${challengeId}/attempts/me`);
-    return data.attempts;
   }
 };

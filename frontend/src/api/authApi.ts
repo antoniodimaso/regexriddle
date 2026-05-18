@@ -1,5 +1,5 @@
 import { apiRequest } from "./client";
-import type { AuthResponse, LoginPayload, PublicUser, RegisterPayload, UpdateProfilePayload } from "../types/auth";
+import type { AuthResponse, LoginPayload, PublicUser, RegisterPayload } from "../types/auth";
 
 export const authApi = {
   register(payload: RegisterPayload) {
@@ -24,12 +24,5 @@ export const authApi = {
 
   me() {
     return apiRequest<AuthResponse | { user: PublicUser | null }>("/auth/me");
-  },
-
-  updateProfile(payload: UpdateProfilePayload) {
-    return apiRequest<AuthResponse>("/auth/me", {
-      method: "PATCH",
-      body: payload
-    });
   }
 };

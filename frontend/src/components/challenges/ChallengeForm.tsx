@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { challengeApi } from "../../api/challengeApi";
 import { toUserMessage } from "../../api/client";
-import { splitMultiline } from "../../utils/forms";
+import { MAX_CONTROL_STRINGS_PER_GROUP, MAX_REGEX_FLAGS_LENGTH } from "../../config/limits";
+import { hasTooManyItems, splitMultiline } from "../../utils/forms";
 import { ActionRow } from "../common/ActionRow";
 import { Alert } from "../common/Alert";
 import { Button } from "../common/Button";
@@ -54,8 +55,8 @@ export function ChallengeForm() {
   async function handleSubmit(form: FormState, helpers: SubmitHelpers) {
     setError(null);
 
-    const positiveControls = splitMultiline(form.positiveControls, 10);
-    const negativeControls = splitMultiline(form.negativeControls, 10);
+    const positiveControls = splitMultiline(form.positiveControls);
+    const negativeControls = splitMultiline(form.negativeControls);
 
     if (
       !form.title.trim() ||
@@ -69,6 +70,14 @@ export function ChallengeForm() {
 
     if (positiveControls.length === 0 || negativeControls.length === 0) {
       setError("Add at least one hidden matching string and one hidden non-matching string.");
+      return;
+    }
+
+    if (
+      hasTooManyItems(positiveControls, MAX_CONTROL_STRINGS_PER_GROUP) ||
+      hasTooManyItems(negativeControls, MAX_CONTROL_STRINGS_PER_GROUP)
+    ) {
+      setError(`Use at most ${MAX_CONTROL_STRINGS_PER_GROUP} hidden matching strings and ${MAX_CONTROL_STRINGS_PER_GROUP} hidden non-matching strings.`);
       return;
     }
 
@@ -127,7 +136,7 @@ export function ChallengeForm() {
               value={form.flags}
               onChange={(event) => updateField("flags", event.currentTarget.value)}
               placeholder="i"
-              maxLength={8}
+              maxLength={MAX_REGEX_FLAGS_LENGTH}
               hint="Optional. Supported flags: i, m, u."
             />
           </FieldGrid>

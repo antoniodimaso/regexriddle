@@ -3,6 +3,8 @@ The backend handles authentication, users, challenges, attempts, leaderboard dat
 It is a single Express application, but the source code is divided by feature area so that the main parts of the game are easier to find and maintain.
 
 # SETUP
+Use Node.js 22.12.0 or newer.
+
 Create the environment file first (Windows users):
 
 ```powershell

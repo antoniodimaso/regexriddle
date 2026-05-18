@@ -40,7 +40,7 @@ export function ProfilePage() {
       try {
         const response = await userApi.getMyStats();
         if (isMounted) {
-          setStats("stats" in response ? response.stats : response);
+          setStats(response.stats);
         }
       } catch {
         if (isMounted) {

@@ -4,7 +4,6 @@ export type PublicUser = {
   email?: string;
   avatarUrl?: string | null;
   createdAt?: string;
-  updatedAt?: string;
 };
 
 export type LoginPayload = {

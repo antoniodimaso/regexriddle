@@ -1,10 +1,17 @@
 import { apiRequest } from "./client";
-import type { PublicUser } from "../types/auth";
+import type { PublicUser, UpdateProfilePayload } from "../types/auth";
 import type { PublicUserProfile, UserStats } from "../types/leaderboard";
 
 export const userApi = {
   getMyStats() {
-    return apiRequest<{ stats: UserStats } | UserStats>("/users/me/stats");
+    return apiRequest<{ stats: UserStats }>("/users/me/stats");
+  },
+
+  updateProfile(payload: UpdateProfilePayload) {
+    return apiRequest<{ user: PublicUser }>("/users/me", {
+      method: "PATCH",
+      body: payload
+    });
   },
 
   async getPublicProfile(username: string) {

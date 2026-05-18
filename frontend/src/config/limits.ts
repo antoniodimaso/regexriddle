@@ -1,0 +1,2 @@
+export const MAX_REGEX_FLAGS_LENGTH = 3;
+export const MAX_CONTROL_STRINGS_PER_GROUP = 10;

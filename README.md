@@ -12,7 +12,7 @@ To avoid making the solution obvious each challenge also has hidden control stri
 - `teste2e/` contains the independent Playwright End-to-End test package. The actual specs are inside `teste2e/e2e/`. The E2E runner uses its own temporary SQLite database, upload directory and log directory under `teste2e/.runtime/`, then removes them after the run.
 
 ## Setup
-Detailed setup instructions are available in:
+Use Node.js 22.12.0 or newer. Detailed setup instructions are available in:
 
 - `backend/README.md`
 - `frontend/README.md`

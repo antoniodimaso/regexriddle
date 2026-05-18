@@ -13,9 +13,32 @@ export type CreateChallengeData = {
   negativeControls: string[];
 };
 
-const challengePublicInclude = {
-  author: { select: { id: true, username: true, avatarUrl: true } }
-} as const;
+const publicAuthorSelect = {
+  id: true,
+  username: true,
+  avatarUrl: true
+} satisfies Prisma.UserSelect;
+
+const visibleChallengeSelect = {
+  id: true,
+  title: true,
+  description: true,
+  positiveExample: true,
+  negativeExample: true,
+  createdAt: true,
+  author: { select: publicAuthorSelect }
+} satisfies Prisma.ChallengeSelect;
+
+const challengeForAttemptSelect = {
+  id: true,
+  authorId: true,
+  controlStrings: {
+    select: {
+      value: true,
+      expectedMatch: true
+    }
+  }
+} satisfies Prisma.ChallengeSelect;
 
 function toChallengeCreateInput(data: CreateChallengeData) {
   return {
@@ -45,7 +68,7 @@ export function createChallenge(data: CreateChallengeData & { quotaDayKey: strin
   return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const challenge = await tx.challenge.create({
       data: toChallengeCreateInput(data),
-      include: challengePublicInclude
+      select: visibleChallengeSelect
     });
 
     await tx.challengeCreationQuota.create({
@@ -64,21 +87,21 @@ export function findPublishedChallenges() {
   return prisma.challenge.findMany({
     where: { isPublished: true },
     orderBy: { createdAt: 'desc' },
-    include: challengePublicInclude
+    select: visibleChallengeSelect
   });
 }
 
 export function findPublishedChallengeDetail(id: string) {
   return prisma.challenge.findFirst({
     where: { id, isPublished: true },
-    include: challengePublicInclude
+    select: visibleChallengeSelect
   });
 }
 
 export function findPublishedChallengeWithControls(id: string) {
   return prisma.challenge.findFirst({
     where: { id, isPublished: true },
-    include: { controlStrings: true }
+    select: challengeForAttemptSelect
   });
 }
 

@@ -37,7 +37,9 @@ export async function loginUser(input: { emailOrUsername: string; password: stri
     throw new ApiError(401, 'Invalid credentials', 'INVALID_CREDENTIALS');
   }
 
-  return commandSucceeded(user, [
+  const { passwordHash: _passwordHash, ...sessionUser } = user;
+
+  return commandSucceeded(sessionUser, [
     {
       type: AUTH_LOGGED_IN,
       payload: {
@@ -61,5 +63,5 @@ export async function logoutUser(userId: string | null) {
 }
 
 export async function getAuthenticatedUserById(id: string) {
-  return usersPublicApi.getPublicUserById(id);
+  return usersPublicApi.getSessionUserById(id);
 }

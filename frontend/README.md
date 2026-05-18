@@ -3,6 +3,8 @@ The frontend is the Single Page Application (uses React).
 It handles the pages, forms, navigation and calls to the backend API.
 
 # SETUP
+Use Node.js 22.12.0 or newer.
+
 It is recommended to run the backend before running the frontend.
 
 Create the environment file first (Windows users):

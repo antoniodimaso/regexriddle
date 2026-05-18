@@ -18,7 +18,6 @@ export type Challenge = {
   negativeExample: string;
   author?: PublicUser | null;
   createdAt?: string;
-  updatedAt?: string;
   solvedByMe?: boolean;
   attemptsCount?: number;
   playState?: ChallengePlayState;

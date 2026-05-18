@@ -1,9 +1,12 @@
-export function splitMultiline(value: string, maxItems = 10): string[] {
+export function splitMultiline(value: string): string[] {
   return value
     .split("\n")
     .map((item) => item.trim())
-    .filter(Boolean)
-    .slice(0, maxItems);
+    .filter(Boolean);
+}
+
+export function hasTooManyItems(values: string[], maxItems: number): boolean {
+  return values.length > maxItems;
 }
 
 export function joinLines(values?: string[]): string {

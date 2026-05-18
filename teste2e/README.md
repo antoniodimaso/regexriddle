@@ -27,9 +27,16 @@ Before the suite starts, the runtime folder is recreated from scratch, migration
 
 ## Setup
 
-Install the E2E dependencies from this folder:
+Use Node.js 22.12.0 or newer.
+
+Install backend, frontend and E2E dependencies before running the suite:
 
 ```bash
+cd ../backend
+npm install
+cd ../frontend
+npm install
+cd ../teste2e
 npm install
 ```
 

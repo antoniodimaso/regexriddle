@@ -4,9 +4,10 @@ import { commandSucceeded } from '../../shared/application/commandResult.js';
 import { logError } from '../../shared/logging/logger.js';
 import {
   createUser,
-  findUserById,
+  findAvatarOwnerById,
+  findPublicUserByUsername,
+  findSessionUserById,
   findUserByLogin,
-  findUserByUsername,
   updateUserAvatar,
   updateUserProfile
 } from './users.repository.js';
@@ -21,12 +22,12 @@ export async function getUserForAuthentication(emailOrUsername: string) {
   return findUserByLogin(emailOrUsername, normalizedLogin);
 }
 
-export async function getPublicUserById(userId: string) {
-  return findUserById(userId);
+export async function getSessionUserById(userId: string) {
+  return findSessionUserById(userId);
 }
 
 export async function getPublicUserByUsername(username: string) {
-  return findUserByUsername(username);
+  return findPublicUserByUsername(username);
 }
 
 export async function updateOwnProfile(userId: string, input: { username?: string }) {
@@ -44,7 +45,7 @@ export async function updateOwnProfile(userId: string, input: { username?: strin
 }
 
 export async function uploadOwnAvatar(userId: string, file: Express.Multer.File) {
-  const previousUser = await findUserById(userId);
+  const previousUser = await findAvatarOwnerById(userId);
   const previousAvatarUrl = previousUser?.avatarUrl ?? null;
 
   const storedAvatar = await storeAvatarFile(userId, file);

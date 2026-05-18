@@ -1,5 +1,6 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { authApi } from "../api/authApi";
+import { userApi } from "../api/userApi";
 import type { LoginPayload, PublicUser, RegisterPayload, UpdateProfilePayload } from "../types/auth";
 
 export type AuthContextValue = {
@@ -56,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updateProfile = useCallback(async (payload: UpdateProfilePayload) => {
-    const response = await authApi.updateProfile(payload);
+    const response = await userApi.updateProfile(payload);
     setUser(response.user);
     return response.user;
   }, []);
