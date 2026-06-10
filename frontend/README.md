@@ -32,7 +32,3 @@ npm run build                             # compile TypeScript and create the pr
 npm run preview                           # preview the production build locally
 npm run typecheck                         # run TypeScript checks
 ```
-
-# End-to-End tests
-
-The End-to-End tests are not stored inside the frontend package anymore. They are available in `../teste2e/`, with their own README and package configuration. The test spec itself is in `../teste2e/e2e/`.
