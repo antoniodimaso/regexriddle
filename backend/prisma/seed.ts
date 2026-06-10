@@ -256,7 +256,6 @@ async function main() {
 
   console.log("Creating attempts...");
 
-  // TedHatty solves several riddles efficiently
   await createAttempt({
     userId: tedHatty.id,
     challengeId: lowercaseWord.id,
@@ -290,7 +289,6 @@ async function main() {
     isSolved: true
   });
 
-  // Wedgeridoo solves some riddles, with one previous failed attempt
   await createAttempt({
     userId: wedgeridoo.id,
     challengeId: onlyNumbers.id,
@@ -335,7 +333,6 @@ async function main() {
     isSolved: true
   });
 
-  // Alessio has mixed results
   await createAttempt({
     userId: alessio.id,
     challengeId: lowercaseWord.id,
@@ -369,7 +366,6 @@ async function main() {
     isSolved: true
   });
 
-  // FrancescoGolino solves a couple of riddles
   await createAttempt({
     userId: francescoGolino.id,
     challengeId: italianPhone.id,
@@ -393,7 +389,6 @@ async function main() {
     isSolved: true
   });
 
-  // Garbu has several attempts, not all solved
   await createAttempt({
     userId: garbu.id,
     challengeId: slug.id,
@@ -427,7 +422,6 @@ async function main() {
     isSolved: true
   });
 
-  // kiferX solves a couple
   await createAttempt({
     userId: kiferX.id,
     challengeId: productCode.id,
@@ -450,7 +444,6 @@ async function main() {
     isSolved: true
   });
 
-  // A few lighter demo attempts from the extra users
   await createAttempt({
     userId: mortadello.id,
     challengeId: hexColor.id,

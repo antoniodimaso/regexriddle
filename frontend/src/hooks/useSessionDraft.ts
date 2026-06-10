@@ -106,7 +106,6 @@ export function useSessionDraft<T>({
       window.sessionStorage.setItem(storageKey, JSON.stringify(draft));
       setLastSavedAt(savedAt);
     } catch {
-      // if sessionStorage is full fail silently (dont want to break the app as this is a non critical feature)
     }
   }, [storageKey, version, value, isEmpty]);
 

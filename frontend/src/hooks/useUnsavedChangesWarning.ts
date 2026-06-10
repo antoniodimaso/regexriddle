@@ -40,10 +40,6 @@ export function useUnsavedChangesWarning({
 
       event.preventDefault();
 
-      /*
-        Modern browsers ignore custom beforeunload messages
-        and show their own generic warning.
-      */
       event.returnValue = "";
     }
 

@@ -21,11 +21,8 @@ export const backendApiUrl = process.env.E2E_BACKEND_API_URL ?? `http://localhos
 export const backendHealthUrl =
   process.env.E2E_BACKEND_HEALTH_URL ?? `http://localhost:${backendPort}/api/health`;
 
-// Prisma resolves relative SQLite paths from backend/prisma/schema.prisma.
-// This points to regexriddle/teste2e/.runtime/db/e2e.db without touching backend/prisma/dev.db.
 export const e2eDatabaseUrl = "file:../../teste2e/.runtime/db/e2e.db";
 
-// These paths are resolved from the backend process cwd.
 export const e2eUploadsRootDir = "../teste2e/.runtime/uploads";
 export const e2eLogDirectory = "../teste2e/.runtime/logs";
 
