@@ -9,7 +9,8 @@ import {
   findChallengeForDeletion,
   findPublishedChallengeDetail,
   findPublishedChallenges,
-  findPublishedChallengeWithControls
+  findPublishedChallengeWithControls,
+  type ChallengeListFilters
 } from './challenges.repository.js';
 import { CHALLENGE_CREATED, CHALLENGE_DELETED } from './challenges.events.js';
 
@@ -126,8 +127,8 @@ export async function deleteChallengeForAuthor(authorId: string, challengeId: st
   );
 }
 
-export async function listVisibleChallenges() {
-  return findPublishedChallenges();
+export async function listVisibleChallenges(filters: ChallengeListFilters) {
+  return findPublishedChallenges(filters);
 }
 
 export async function getVisibleChallenge(id: string) {

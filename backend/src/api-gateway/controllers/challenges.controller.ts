@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { publishAuditLog } from '../../modules/audit/audit.public.js';
 import { challengesPublicApi } from '../../modules/challenges/challenges.public.js';
-import { createChallengeSchema } from '../../modules/challenges/challenges.schemas.js';
+import { createChallengeSchema, listChallengesQuerySchema } from '../../modules/challenges/challenges.schemas.js';
 import { idParamSchema } from '../../shared/validation/common.js';
 import { buildChallengeDetailDto, buildChallengeListDto } from '../composers/challenge.composer.js';
 import { toChallengeListItemDto } from '../dto/challenge.dto.js';
@@ -61,8 +61,9 @@ export async function deleteChallenge(req: Request, res: Response) {
 }
 
 export async function listChallenges(req: Request, res: Response) {
-  const challenges = await buildChallengeListDto(getCurrentUserId(req));
-  res.json({ challenges });
+  const query = listChallengesQuerySchema.parse(req.query);
+  const result = await buildChallengeListDto(getCurrentUserId(req), query);
+  res.json(result);
 }
 
 export async function getChallenge(req: Request, res: Response) {

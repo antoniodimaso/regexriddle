@@ -24,6 +24,18 @@ export type Challenge = {
   myAttempts?: Attempt[];
 };
 
+export type ChallengePagination = {
+  page: number;
+  size: number;
+  total: number;
+  totalPages: number;
+};
+
+export type ChallengeListResponse = {
+  challenges: Challenge[];
+  pagination: ChallengePagination;
+};
+
 export type CreateChallengePayload = {
   title: string;
   description?: string;

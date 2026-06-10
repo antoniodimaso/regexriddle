@@ -1,7 +1,3 @@
-# Frontend introduction
-The frontend is the Single Page Application (uses React).
-It handles the pages, forms, navigation and calls to the backend API.
-
 # SETUP
 Use Node.js 22.12.0 or newer.
 

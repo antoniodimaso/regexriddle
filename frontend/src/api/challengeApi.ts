@@ -1,10 +1,40 @@
 import { apiRequest } from "./client";
-import type { AttemptPayload, AttemptResponse, Challenge, CreateChallengePayload } from "../types/challenge";
+import type {
+  AttemptPayload,
+  AttemptResponse,
+  Challenge,
+  ChallengeListResponse,
+  CreateChallengePayload
+} from "../types/challenge";
+
+export type ListChallengesParams = {
+  q?: string;
+  page?: number;
+  size?: number;
+};
+
+function buildChallengeListQuery(params: ListChallengesParams = {}) {
+  const query = new URLSearchParams();
+
+  if (params.q?.trim()) {
+    query.set("q", params.q.trim());
+  }
+
+  if (params.page) {
+    query.set("page", String(params.page));
+  }
+
+  if (params.size) {
+    query.set("size", String(params.size));
+  }
+
+  const serializedQuery = query.toString();
+  return serializedQuery ? `?${serializedQuery}` : "";
+}
 
 export const challengeApi = {
-  async listChallenges() {
-    const data = await apiRequest<{ challenges: Challenge[] }>("/challenges");
-    return data.challenges;
+  async listChallenges(params: ListChallengesParams = {}) {
+    return apiRequest<ChallengeListResponse>(`/challenges${buildChallengeListQuery(params)}`);
   },
 
   async getChallenge(id: string) {

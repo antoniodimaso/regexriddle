@@ -171,7 +171,7 @@ export function ChallengeDetailPage() {
               <div className={styles.deleteBox}>
                 {deleteError ? <Alert tone="danger">{deleteError}</Alert> : null}
                 <p>As the author, you can delete this riddle. Existing attempts and hidden checks will be removed.</p>
-                <Button type="button" variant="danger" onClick={handleDeleteChallenge} disabled={isDeleting}>
+                <Button type="button" variant="danger" data-testid="delete-riddle-submit" onClick={handleDeleteChallenge} disabled={isDeleting}>
                   {isDeleting ? "Deleting" : "Delete riddle"}
                 </Button>
               </div>
@@ -182,7 +182,7 @@ export function ChallengeDetailPage() {
         <div className={styles.sideColumn}>
           <TerminalPanel title="Submit solution">
             {playState && !playState.isCreator ? (
-              <p className={styles.attemptCounter}>
+              <p className={styles.attemptCounter} data-testid="attempts-remaining">
                 Attempts remaining: {playState.attemptsRemaining} / {playState.attemptsLimit}
               </p>
             ) : null}

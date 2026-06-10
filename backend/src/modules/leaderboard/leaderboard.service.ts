@@ -23,7 +23,8 @@ export type UserStats = {
 
 type SolvedAttempt = Awaited<ReturnType<typeof findSolvedAttemptsForLeaderboard>>[number];
 
-export async function getLeaderboardEntries(): Promise<LeaderboardEntry[]> {
+export async function getLeaderboardEntries(options: { limit?: number } = {}): Promise<LeaderboardEntry[]> {
+  const limit = options.limit ?? 10;
   const solvedAttempts = await findSolvedAttemptsForLeaderboard();
 
   const userStats = new Map<
@@ -80,7 +81,7 @@ export async function getLeaderboardEntries(): Promise<LeaderboardEntry[]> {
 
   entries.sort((a, b) => b.solvedCount - a.solvedCount || a.averageAttempts - b.averageAttempts);
 
-  return entries.slice(0, 20);
+  return entries.slice(0, limit);
 }
 
 export async function getMyStatsForUser(userId: string): Promise<UserStats> {

@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { SESSION_COOKIE_NAME } from '../../config/security.js';
+import { getOrCreateCsrfToken } from '../../middlewares/csrf.js';
 import { publishAuditLog } from '../../modules/audit/audit.public.js';
 import { loginSchema, registerSchema } from '../../modules/auth/auth.schemas.js';
 import { authPublicApi } from '../../modules/auth/auth.public.js';
@@ -73,6 +74,14 @@ export async function login(req: Request, res: Response) {
     });
     throw error;
   }
+}
+
+export async function getCsrfToken(req: Request, res: Response) {
+  const csrfToken = getOrCreateCsrfToken(req);
+
+  await saveSession(req);
+
+  res.json({ csrfToken });
 }
 
 export async function logout(req: Request, res: Response) {

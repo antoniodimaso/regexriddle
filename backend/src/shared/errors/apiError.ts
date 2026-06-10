@@ -1,6 +1,7 @@
 export type ApiErrorCode =
   | 'API_ERROR'
   | 'AUTH_REQUIRED'
+  | 'CSRF_TOKEN_INVALID'
   | 'INVALID_CREDENTIALS'
   | 'NOT_FOUND'
   | 'RATE_LIMITED'

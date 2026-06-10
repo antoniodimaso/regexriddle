@@ -89,6 +89,7 @@ export function ProfilePage() {
             <FormField
               label="Username"
               name="username"
+              data-testid="profile-username"
               value={username}
               onChange={(event) => setUsername(event.currentTarget.value)}
               required
@@ -104,7 +105,7 @@ export function ProfilePage() {
               hint="Your email is private and only visible here."
             />
 
-            <Button type="submit" disabled={isSaving}>
+            <Button type="submit" data-testid="profile-save" disabled={isSaving}>
               {isSaving ? "Saving" : "Save profile"}
             </Button>
           </form>

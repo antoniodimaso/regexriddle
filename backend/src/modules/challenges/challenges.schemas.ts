@@ -21,3 +21,9 @@ export const createChallengeSchema = z.object({
   positiveControls: z.array(controlStringSchema).max(MAX_POSITIVE_CONTROLS).default([]),
   negativeControls: z.array(controlStringSchema).max(MAX_NEGATIVE_CONTROLS).default([])
 });
+
+export const listChallengesQuerySchema = z.object({
+  q: z.string().trim().max(100).optional().default(''),
+  page: z.coerce.number().int().min(1).default(1),
+  size: z.coerce.number().int().min(1).max(50).default(12)
+});

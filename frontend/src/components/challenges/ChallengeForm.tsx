@@ -125,6 +125,7 @@ export function ChallengeForm() {
             <FormField
               label="Title"
               name="title"
+              data-testid="challenge-title"
               value={form.title}
               onChange={(event) => updateField("title", event.currentTarget.value)}
               placeholder="Riddle title"
@@ -133,6 +134,7 @@ export function ChallengeForm() {
             <FormField
               label="Flags"
               name="flags"
+              data-testid="challenge-flags"
               value={form.flags}
               onChange={(event) => updateField("flags", event.currentTarget.value)}
               placeholder="i"
@@ -144,6 +146,7 @@ export function ChallengeForm() {
           <FormField
             label="Description"
             name="description"
+              data-testid="challenge-description"
             multiline
             value={form.description}
             onChange={(event) => updateField("description", event.currentTarget.value)}
@@ -154,6 +157,7 @@ export function ChallengeForm() {
           <FormField
             label="Secret regex"
             name="secretPattern"
+              data-testid="challenge-secret-pattern"
             value={form.secretPattern}
             onChange={(event) => updateField("secretPattern", event.currentTarget.value)}
             placeholder="^[0-9]+$"
@@ -164,6 +168,7 @@ export function ChallengeForm() {
             <FormField
               label="Matching example"
               name="matchingExample"
+              data-testid="challenge-positive-example"
               value={form.positiveExample}
               onChange={(event) => updateField("positiveExample", event.currentTarget.value)}
               placeholder="..."
@@ -173,6 +178,7 @@ export function ChallengeForm() {
             <FormField
               label="Non-matching example"
               name="nonMatchingExample"
+              data-testid="challenge-negative-example"
               value={form.negativeExample}
               onChange={(event) => updateField("negativeExample", event.currentTarget.value)}
               placeholder="..."
@@ -184,6 +190,7 @@ export function ChallengeForm() {
             <FormField
               label="Hidden matching control strings"
               name="positiveControls"
+              data-testid="challenge-positive-controls"
               multiline
               value={form.positiveControls}
               onChange={(event) => updateField("positiveControls", event.currentTarget.value)}
@@ -195,6 +202,7 @@ export function ChallengeForm() {
             <FormField
               label="Hidden non-matching control strings"
               name="negativeControls"
+              data-testid="challenge-negative-controls"
               multiline
               value={form.negativeControls}
               onChange={(event) => updateField("negativeControls", event.currentTarget.value)}
@@ -205,7 +213,7 @@ export function ChallengeForm() {
           </FieldGrid>
 
           <ActionRow align="end">
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" data-testid="create-riddle-submit" disabled={isSubmitting}>
               {isSubmitting ? "Creating" : "Create riddle"}
             </Button>
           </ActionRow>

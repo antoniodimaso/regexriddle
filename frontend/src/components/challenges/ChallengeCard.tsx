@@ -7,11 +7,11 @@ import styles from "./ChallengeCard.module.css";
 
 export function ChallengeCard({ challenge }: { challenge: Challenge }) {
   return (
-    <article className={styles.card}>
+    <article className={styles.card} data-testid="challenge-card">
       <header className={styles.header}>
         <div>
           <span className={styles.id}>#{challenge.id.slice(0, 6)}</span>
-          <h3>{challenge.title}</h3>
+          <h3 data-testid="challenge-card-title">{challenge.title}</h3>
         </div>
 
         <Badge tone={challenge.solvedByMe ? "success" : "neutral"}>

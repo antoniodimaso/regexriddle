@@ -93,6 +93,8 @@ const testTitles = {
   ownRiddle: "Own riddle protection test",
   solvedPersistence: "Solved persistence test riddle",
   attemptLimit: "Attempt limit test riddle",
+  xssEscaping: "XSS escaping test riddle",
+  unsafeRegex: "Unsafe regex rejection test",
 };
 
 type SeedUserKey = keyof typeof seedUsers;
@@ -177,6 +179,25 @@ function getChallengeIdFromUrl(url: string) {
   }
 
   return challengeId;
+}
+
+async function getCsrfToken(page: Page) {
+  const response = await page.request.get(`${backendApiUrl}/auth/csrf`);
+  expect(response.ok()).toBeTruthy();
+
+  const body = (await response.json()) as { csrfToken: string };
+  return body.csrfToken;
+}
+
+async function postBackend(page: Page, path: string, data: unknown) {
+  const csrfToken = await getCsrfToken(page);
+
+  return page.request.post(`${backendApiUrl}${path}`, {
+    data,
+    headers: {
+      "X-CSRF-Token": csrfToken,
+    },
+  });
 }
 
 async function expectNavbarProfileLink(page: Page, username: string) {
@@ -347,14 +368,14 @@ async function assertProtectedAreasAllowed(page: Page) {
 }
 
 async function fillChallengeForm(page: Page, input: ChallengeFormData) {
-  await page.locator("#title").fill(input.title);
-  await page.locator("#flags").fill(input.flags);
-  await page.locator("#description").fill(input.description);
-  await page.locator("#secretPattern").fill(input.secretPattern);
-  await page.locator("#matchingExample").fill(input.matchingExample);
-  await page.locator("#nonMatchingExample").fill(input.nonMatchingExample);
-  await page.locator("#positiveControls").fill(input.positiveControls);
-  await page.locator("#negativeControls").fill(input.negativeControls);
+  await page.getByTestId("challenge-title").fill(input.title);
+  await page.getByTestId("challenge-flags").fill(input.flags);
+  await page.getByTestId("challenge-description").fill(input.description);
+  await page.getByTestId("challenge-secret-pattern").fill(input.secretPattern);
+  await page.getByTestId("challenge-positive-example").fill(input.matchingExample);
+  await page.getByTestId("challenge-negative-example").fill(input.nonMatchingExample);
+  await page.getByTestId("challenge-positive-controls").fill(input.positiveControls);
+  await page.getByTestId("challenge-negative-controls").fill(input.negativeControls);
 }
 
 async function createChallenge(
@@ -363,7 +384,7 @@ async function createChallenge(
 ): Promise<CreatedChallenge> {
   await page.goto("/create");
   await fillChallengeForm(page, input);
-  await page.getByRole("button", { name: /Create riddle/i }).click();
+  await page.getByTestId("create-riddle-submit").click();
 
   await expect(page).toHaveURL(/\/challenges\/[^/]+$/);
   await expect(page.getByRole("heading", { name: input.title })).toBeVisible();
@@ -378,7 +399,7 @@ async function createChallenge(
 }
 
 async function assertChallengeIsNotInList(page: Page, title: string) {
-  const response = await page.request.get(`${backendApiUrl}/challenges`);
+  const response = await page.request.get(`${backendApiUrl}/challenges?q=${encodeURIComponent(title)}`);
   expect(response.ok()).toBeTruthy();
 
   const body = (await response.json()) as {
@@ -392,9 +413,9 @@ async function assertChallengeIsNotInList(page: Page, title: string) {
 
 async function assertChallengeIsInList(page: Page, title: string) {
   await page.goto("/challenges");
-  await page.getByRole("textbox", { name: /^Filter\b/i }).fill(title);
+  await page.getByTestId("challenge-filter").fill(title);
 
-  const card = page.locator("article").filter({ hasText: title });
+  const card = page.getByTestId("challenge-card").filter({ hasText: title });
   await expect(card).toBeVisible();
 
   return card;
@@ -466,7 +487,7 @@ test("3. Creation validation: ensure visible examples are compatible with the se
       }),
     );
 
-    await page.getByRole("button", { name: /Create riddle/i }).click();
+    await page.getByTestId("create-riddle-submit").click();
 
     await expect(
       page.getByText(/Positive example must match the secret regex/i),
@@ -492,17 +513,16 @@ test("4. Hidden controls validation: prevent duplicate or overlapping control st
 
     await page.goto("/create");
     await fillChallengeForm(page, duplicateChallenge);
-    await page.getByRole("button", { name: /Create riddle/i }).click();
+    await page.getByTestId("create-riddle-submit").click();
 
     await expect(
       page.getByText(/Hidden matching strings must be unique/i),
     ).toBeVisible();
 
-    const backendDuplicateResponse = await page.request.post(
-      `${backendApiUrl}/challenges`,
-      {
-        data: toCreateChallengePayload(duplicateChallenge),
-      },
+    const backendDuplicateResponse = await postBackend(
+      page,
+      "/challenges",
+      toCreateChallengePayload(duplicateChallenge),
     );
 
     expect(backendDuplicateResponse.status()).toBe(400);
@@ -516,11 +536,10 @@ test("4. Hidden controls validation: prevent duplicate or overlapping control st
       },
     );
 
-    const backendOverlapResponse = await page.request.post(
-      `${backendApiUrl}/challenges`,
-      {
-        data: toCreateChallengePayload(overlappingChallenge),
-      },
+    const backendOverlapResponse = await postBackend(
+      page,
+      "/challenges",
+      toCreateChallengePayload(overlappingChallenge),
     );
 
     expect(backendOverlapResponse.status()).toBe(400);
@@ -541,7 +560,7 @@ test("5. Daily creation limit: max 2 riddles can be created by one user in a sin
 
   await page.goto("/create");
   await fillChallengeForm(page, buildChallengeData(testTitles.dailyLimitThird));
-  await page.getByRole("button", { name: /Create riddle/i }).click();
+  await page.getByTestId("create-riddle-submit").click();
 
   await expect(
     page.getByText(/You can create up to 2 riddles per day/i),
@@ -564,9 +583,9 @@ test("6. Deletion cascade: delete a riddle and remove its attempts and related d
     );
 
     await solverSession.page.goto(createdChallenge.url);
-    await solverSession.page.locator("#proposedPattern").fill("^dog$");
+    await solverSession.page.getByTestId("attempt-pattern").fill("^dog$");
     await solverSession.page
-      .getByRole("button", { name: /Submit attempt/i })
+      .getByTestId("attempt-submit")
       .click();
 
     await expect(
@@ -588,7 +607,7 @@ test("6. Deletion cascade: delete a riddle and remove its attempts and related d
     await authorSession.page.goto(createdChallenge.url);
     authorSession.page.once("dialog", (dialog) => dialog.accept());
     await authorSession.page
-      .getByRole("button", { name: /Delete riddle/i })
+      .getByTestId("delete-riddle-submit")
       .click();
 
     await expect(authorSession.page).toHaveURL(/\/challenges$/);
@@ -633,13 +652,12 @@ test("7. Ownership rule: creator cannot solve their own riddle", async ({
       page.getByRole("button", { name: /Submit attempt/i }),
     ).toHaveCount(0);
 
-    const response = await page.request.post(
-      `${backendApiUrl}/challenges/${createdChallenge.id}/attempts`,
+    const response = await postBackend(
+      page,
+      `/challenges/${createdChallenge.id}/attempts`,
       {
-        data: {
-          proposedPattern: "^cat$",
-          flags: "",
-        },
+        proposedPattern: "^cat$",
+        flags: "",
       },
     );
 
@@ -675,9 +693,9 @@ test("8. Solved persistence: after solving, reload keeps it solved and blocks fu
       solverSession.page.getByText("Attempts remaining: 5 / 5"),
     ).toBeVisible();
 
-    await solverSession.page.locator("#proposedPattern").fill("^cat$");
+    await solverSession.page.getByTestId("attempt-pattern").fill("^cat$");
     await solverSession.page
-      .getByRole("button", { name: /Submit attempt/i })
+      .getByTestId("attempt-submit")
       .click();
 
     await expect(
@@ -698,13 +716,12 @@ test("8. Solved persistence: after solving, reload keeps it solved and blocks fu
       solverSession.page.getByRole("button", { name: /Submit attempt/i }),
     ).toHaveCount(0);
 
-    const secondAttemptResponse = await solverSession.page.request.post(
-      `${backendApiUrl}/challenges/${createdChallenge.id}/attempts`,
+    const secondAttemptResponse = await postBackend(
+      solverSession.page,
+      `/challenges/${createdChallenge.id}/attempts`,
       {
-        data: {
-          proposedPattern: "^cat$",
-          flags: "",
-        },
+        proposedPattern: "^cat$",
+        flags: "",
       },
     );
 
@@ -747,17 +764,15 @@ test("9. Attempt limit: max 5 attempts per riddle before game over", async ({
       const wrongPattern = wrongPatterns[index];
       const expectedRemaining = 4 - index;
 
-      const submitButton = solverSession.page.getByRole("button", {
-        name: /Submit attempt/i,
-      });
+      const submitButton = solverSession.page.getByTestId("attempt-submit");
 
       await expect(submitButton).toBeVisible();
       await expect(submitButton).toBeEnabled();
 
-      await solverSession.page.locator("#proposedPattern").fill(wrongPattern);
+      await solverSession.page.getByTestId("attempt-pattern").fill(wrongPattern);
 
       await expect(
-        solverSession.page.locator("#proposedPattern"),
+        solverSession.page.getByTestId("attempt-pattern"),
       ).toHaveValue(wrongPattern);
 
       const attemptResponsePromise = solverSession.page.waitForResponse(
@@ -819,7 +834,7 @@ test("10. Profile flow: upload avatar -> change username -> reload and verify pe
       "base64",
     );
 
-    await page.locator('input[type="file"]').setInputFiles({
+    await page.getByTestId("avatar-upload").setInputFiles({
       name: testProfile.avatarFileName,
       mimeType: testProfile.avatarMimeType,
       buffer: avatarPng,
@@ -831,15 +846,15 @@ test("10. Profile flow: upload avatar -> change username -> reload and verify pe
     const uploadedAvatarSrc = await uploadedAvatar.getAttribute("src");
     expect(uploadedAvatarSrc).toContain("/uploads/avatars/");
 
-    await page.locator("#username").fill(testProfile.updatedUsername);
-    await page.getByRole("button", { name: /Save profile/i }).click();
+    await page.getByTestId("profile-username").fill(testProfile.updatedUsername);
+    await page.getByTestId("profile-save").click();
 
     await expect(page.getByText("Profile updated.")).toBeVisible();
     await expectNavbarProfileLink(page, testProfile.updatedUsername);
 
     await page.reload();
 
-    await expect(page.locator("#username")).toHaveValue(
+    await expect(page.getByTestId("profile-username")).toHaveValue(
       testProfile.updatedUsername,
     );
     await expect(
@@ -858,6 +873,97 @@ test("10. Profile flow: upload avatar -> change username -> reload and verify pe
     };
 
     primaryStorageState = await page.context().storageState();
+  } finally {
+    await context.close();
+  }
+});
+
+test("11. Security: challenge text is escaped and does not execute XSS payloads", async ({
+  browser,
+}) => {
+  const { context, page } = await openSeedPage(browser, "denom");
+
+  try {
+    const xssPayload = `<script>window.__regexriddleXss = true</script>`;
+    const createdChallenge = await createChallenge(
+      page,
+      buildChallengeData(testTitles.xssEscaping, {
+        description: xssPayload,
+      }),
+    );
+
+    await expect(page).toHaveURL(
+      new RegExp(`/challenges/${escapeRegExp(createdChallenge.id)}$`),
+    );
+    await expect(page.locator("h1").filter({ hasText: testTitles.xssEscaping })).toBeVisible();
+    await expect(page.getByText(xssPayload)).toBeVisible();
+
+    const xssExecuted = await page.evaluate(() => Boolean((window as Window & { __regexriddleXss?: boolean }).__regexriddleXss));
+    expect(xssExecuted).toBe(false);
+
+    await page.goto("/challenges");
+    await page.getByTestId("challenge-filter").fill(testTitles.xssEscaping);
+    await expect(page.getByTestId("challenge-card").filter({ hasText: testTitles.xssEscaping })).toBeVisible();
+
+    const xssExecutedAfterListRender = await page.evaluate(() =>
+      Boolean((window as Window & { __regexriddleXss?: boolean }).__regexriddleXss),
+    );
+    expect(xssExecutedAfterListRender).toBe(false);
+  } finally {
+    await context.close();
+  }
+});
+
+test("12. Security: unsafe regex is rejected and not persisted", async ({
+  browser,
+}) => {
+  const { context, page } = await openSeedPage(browser, "alexandrix");
+
+  try {
+    const unsafeChallenge = buildChallengeData(testTitles.unsafeRegex, {
+      secretPattern: "^(a+)+$",
+      matchingExample: "aaaa",
+      nonMatchingExample: "b",
+      positiveControls: "aaaa",
+      negativeControls: "b",
+    });
+
+    const response = await postBackend(
+      page,
+      "/challenges",
+      toCreateChallengePayload(unsafeChallenge),
+    );
+
+    expect(response.status()).toBe(400);
+
+    const body = (await response.json()) as {
+      error?: {
+        code?: string;
+      };
+    };
+
+    expect(body.error?.code).toBe("REGEX_VALIDATION_ERROR");
+    await assertChallengeIsNotInList(page, testTitles.unsafeRegex);
+  } finally {
+    await context.close();
+  }
+});
+
+test("13. Security: invalid avatar upload is rejected", async ({ browser }) => {
+  const { context, page } = await openPrimaryPage(browser);
+
+  try {
+    await page.goto("/profile");
+
+    await page.getByTestId("avatar-upload").setInputFiles({
+      name: "not-an-avatar.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("this is not an image"),
+    });
+
+    await expect(
+      page.getByText("The avatar file is not valid. Please upload a JPEG, PNG or WebP image."),
+    ).toBeVisible();
   } finally {
     await context.close();
   }

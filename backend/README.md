@@ -1,7 +1,3 @@
-# Backend introduction
-The backend handles authentication, users, challenges, attempts, leaderboard data, avatar upload, audit logging and regex validation. 
-It is a single Express application, but the source code is divided by feature area so that the main parts of the game are easier to find and maintain.
-
 # SETUP
 Use Node.js 22.12.0 or newer.
 

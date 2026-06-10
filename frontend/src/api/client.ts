@@ -6,7 +6,17 @@ export const API_BASE_URL =
 type RequestOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
   isFormData?: boolean;
+  skipCsrf?: boolean;
 };
+
+const CSRF_HEADER_NAME = "X-CSRF-Token";
+const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+let csrfToken: string | null = null;
+
+function isUnsafeMethod(method?: string) {
+  return UNSAFE_METHODS.has((method ?? "GET").toUpperCase());
+}
 
 function buildHeaders(body: unknown, isFormData?: boolean, headers?: HeadersInit): HeadersInit {
   if (isFormData) {
@@ -41,18 +51,58 @@ async function parseResponse(response: Response): Promise<unknown> {
   return response.text();
 }
 
+async function fetchCsrfToken() {
+  if (csrfToken) {
+    return csrfToken;
+  }
+
+  const response = await fetch(`${API_BASE_URL}/auth/csrf`, {
+    credentials: "include",
+    headers: { Accept: "application/json" }
+  });
+
+  const data = await parseResponse(response);
+
+  if (!response.ok) {
+    const maybeError = data as ApiErrorBody;
+    const message =
+      maybeError?.error?.message ?? maybeError?.message ?? `Request failed with status ${response.status}`;
+    const code = maybeError?.error?.code ?? maybeError?.code;
+    throw new ApiError(message, response.status, code, maybeError?.error?.details);
+  }
+
+  csrfToken = (data as { csrfToken: string }).csrfToken;
+  return csrfToken;
+}
+
+export function clearCsrfToken() {
+  csrfToken = null;
+}
+
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, isFormData, headers, ...rest } = options;
+  const { body, isFormData, headers, skipCsrf, ...rest } = options;
+  const method = rest.method ?? "GET";
+  const requestHeaders = new Headers(buildHeaders(body, isFormData, headers));
+
+  if (!skipCsrf && isUnsafeMethod(method)) {
+    requestHeaders.set(CSRF_HEADER_NAME, await fetchCsrfToken());
+  }
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
     credentials: "include",
     ...rest,
-    headers: buildHeaders(body, isFormData, headers),
+    method,
+    headers: requestHeaders,
     body: body === undefined || body === null ? undefined : isFormData ? (body as BodyInit) : JSON.stringify(body)
   });
 
   const data = await parseResponse(response);
 
   if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      clearCsrfToken();
+    }
+
     const maybeError = data as ApiErrorBody;
     const message =
       maybeError?.error?.message ?? maybeError?.message ?? `Request failed with status ${response.status}`;
@@ -82,6 +132,8 @@ export function toUserMessage(error: unknown): string {
     switch (error.code) {
       case "AUTH_REQUIRED":
         return "Please log in to continue.";
+      case "CSRF_TOKEN_INVALID":
+        return "Your security token expired. Please retry the action.";
       case "VALIDATION_ERROR":
         return "Please check the form data and try again.";
       case "RATE_LIMITED":

@@ -75,6 +75,7 @@ export function AttemptForm({ challengeId, onAttemptCreated }: Props) {
           <FormField
             label="Your regex"
             name="proposedPattern"
+            data-testid="attempt-pattern"
             multiline
             value={form.proposedPattern}
             onChange={(event) => updateField("proposedPattern", event.currentTarget.value)}
@@ -86,6 +87,7 @@ export function AttemptForm({ challengeId, onAttemptCreated }: Props) {
           <FormField
             label="Flags"
             name="flags"
+            data-testid="attempt-flags"
             value={form.flags}
             onChange={(event) => updateField("flags", event.currentTarget.value)}
             placeholder="i"
@@ -94,7 +96,7 @@ export function AttemptForm({ challengeId, onAttemptCreated }: Props) {
           />
 
           <ActionRow align="end">
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" data-testid="attempt-submit" disabled={isSubmitting}>
               {isSubmitting ? "Submitting" : "Submit attempt"}
             </Button>
           </ActionRow>

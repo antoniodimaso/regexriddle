@@ -2,9 +2,15 @@ import { attemptsPublicApi, type UserChallengeAttemptRecord } from '../../module
 import { challengesPublicApi, type VisibleChallengeListRecord } from '../../modules/challenges/challenges.public.js';
 import { toChallengeDetailDto, toChallengeListItemDto } from '../dto/challenge.dto.js';
 
-export async function buildChallengeListDto(currentUserId?: string) {
-  const challenges = await challengesPublicApi.listVisibleChallenges();
-  const challengeIds = challenges.map((challenge: VisibleChallengeListRecord) => challenge.id);
+export type ChallengeListOptions = {
+  q?: string;
+  page: number;
+  size: number;
+};
+
+export async function buildChallengeListDto(currentUserId: string | undefined, options: ChallengeListOptions) {
+  const page = await challengesPublicApi.listVisibleChallenges(options);
+  const challengeIds = page.items.map((challenge: VisibleChallengeListRecord) => challenge.id);
 
   const [attemptCounts, solvedChallengeIds] = await Promise.all([
     attemptsPublicApi.getAttemptCountsByChallengeIds(challengeIds),
@@ -13,12 +19,20 @@ export async function buildChallengeListDto(currentUserId?: string) {
       : Promise.resolve(new Set<string>())
   ]);
 
-  return challenges.map((challenge: VisibleChallengeListRecord) =>
-    toChallengeListItemDto(challenge, {
-      attemptsCount: attemptCounts.get(challenge.id) ?? 0,
-      solvedByMe: solvedChallengeIds.has(challenge.id)
-    })
-  );
+  return {
+    challenges: page.items.map((challenge: VisibleChallengeListRecord) =>
+      toChallengeListItemDto(challenge, {
+        attemptsCount: attemptCounts.get(challenge.id) ?? 0,
+        solvedByMe: solvedChallengeIds.has(challenge.id)
+      })
+    ),
+    pagination: {
+      page: page.page,
+      size: page.size,
+      total: page.total,
+      totalPages: page.totalPages
+    }
+  };
 }
 
 export async function buildChallengeDetailDto(challengeId: string, currentUserId?: string) {

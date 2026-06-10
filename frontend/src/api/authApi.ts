@@ -1,25 +1,33 @@
-import { apiRequest } from "./client";
+import { apiRequest, clearCsrfToken } from "./client";
 import type { AuthResponse, LoginPayload, PublicUser, RegisterPayload } from "../types/auth";
 
 export const authApi = {
-  register(payload: RegisterPayload) {
+  async register(payload: RegisterPayload) {
+    clearCsrfToken();
     return apiRequest<AuthResponse>("/auth/register", {
       method: "POST",
-      body: payload
+      body: payload,
+      skipCsrf: true
     });
   },
 
-  login(payload: LoginPayload) {
+  async login(payload: LoginPayload) {
+    clearCsrfToken();
     return apiRequest<AuthResponse>("/auth/login", {
       method: "POST",
-      body: payload
+      body: payload,
+      skipCsrf: true
     });
   },
 
-  logout() {
-    return apiRequest<{ ok?: boolean }>("/auth/logout", {
-      method: "POST"
-    });
+  async logout() {
+    try {
+      return await apiRequest<{ ok?: boolean }>("/auth/logout", {
+        method: "POST"
+      });
+    } finally {
+      clearCsrfToken();
+    }
   },
 
   me() {

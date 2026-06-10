@@ -37,7 +37,7 @@ export function AvatarUploader() {
       <div className={styles.avatar} aria-label="User avatar">
         {avatarUrl ? <img src={avatarUrl} alt={`${user?.username ?? "User"} avatar`} /> : <span>{initials(user?.username)}</span>}
       </div>
-      <input ref={inputRef} className={styles.file} type="file" accept="image/*" onChange={handleFileChange} />
+      <input ref={inputRef} className={styles.file} type="file" accept="image/*" data-testid="avatar-upload" onChange={handleFileChange} />
       <Button type="button" onClick={() => inputRef.current?.click()} disabled={isUploading}>
         {isUploading ? "Uploading" : "Upload avatar"}
       </Button>

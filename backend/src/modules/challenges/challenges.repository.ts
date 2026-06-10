@@ -13,6 +13,12 @@ export type CreateChallengeData = {
   negativeControls: string[];
 };
 
+export type ChallengeListFilters = {
+  q?: string;
+  page: number;
+  size: number;
+};
+
 const publicAuthorSelect = {
   id: true,
   username: true,
@@ -58,6 +64,26 @@ function toChallengeCreateInput(data: CreateChallengeData) {
   };
 }
 
+function buildVisibleChallengeWhere(q?: string): Prisma.ChallengeWhereInput {
+  const normalizedQuery = q?.trim();
+  const baseWhere: Prisma.ChallengeWhereInput = { isPublished: true };
+
+  if (!normalizedQuery) {
+    return baseWhere;
+  }
+
+  return {
+    ...baseWhere,
+    OR: [
+      { title: { contains: normalizedQuery } },
+      { description: { contains: normalizedQuery } },
+      { positiveExample: { contains: normalizedQuery } },
+      { negativeExample: { contains: normalizedQuery } },
+      { author: { username: { contains: normalizedQuery } } }
+    ]
+  };
+}
+
 export function countChallengeCreationsForAuthorDay(authorId: string, dayKey: string) {
   return prisma.challengeCreationQuota.count({
     where: { userId: authorId, dayKey }
@@ -83,12 +109,28 @@ export function createChallenge(data: CreateChallengeData & { quotaDayKey: strin
   });
 }
 
-export function findPublishedChallenges() {
-  return prisma.challenge.findMany({
-    where: { isPublished: true },
-    orderBy: { createdAt: 'desc' },
-    select: visibleChallengeSelect
-  });
+export async function findPublishedChallenges({ q, page, size }: ChallengeListFilters) {
+  const where = buildVisibleChallengeWhere(q);
+  const skip = (page - 1) * size;
+
+  const [items, total] = await prisma.$transaction([
+    prisma.challenge.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      skip,
+      take: size,
+      select: visibleChallengeSelect
+    }),
+    prisma.challenge.count({ where })
+  ]);
+
+  return {
+    items,
+    page,
+    size,
+    total,
+    totalPages: Math.max(1, Math.ceil(total / size))
+  };
 }
 
 export function findPublishedChallengeDetail(id: string) {
