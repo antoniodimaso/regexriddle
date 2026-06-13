@@ -10,7 +10,6 @@ import { LoadState } from "../components/common/LoadState";
 import { TerminalPanel } from "../components/common/TerminalPanel";
 import { PageStack } from "../components/layout/PageStack";
 import { AvatarUploader } from "../components/profile/AvatarUploader";
-import { UserIdentity } from "../components/users/UserIdentity";
 import { useAuth } from "../hooks/useAuth";
 import type { UserStats } from "../types/leaderboard";
 import { compactNumber } from "../utils/format";

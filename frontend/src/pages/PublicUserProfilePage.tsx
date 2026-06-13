@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 import { toUserMessage } from "../api/client";
 import { userApi } from "../api/userApi";
 import { Alert } from "../components/common/Alert";
-import { BackLink } from "../components/common/BackLink";
 import { DescriptionList } from "../components/common/DescriptionList";
 import { LoadState } from "../components/common/LoadState";
 import { TerminalPanel } from "../components/common/TerminalPanel";
