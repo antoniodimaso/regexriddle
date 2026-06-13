@@ -163,14 +163,13 @@ export function ChallengeDetailPage() {
             <DescriptionList
               items={[
                 { label: "Created", value: formatDate(challenge.createdAt) },
-                { label: "Secret regex", value: "hidden" }
               ]}
             />
 
             {playState?.isCreator ? (
               <div className={styles.deleteBox}>
                 {deleteError ? <Alert tone="danger">{deleteError}</Alert> : null}
-                <p>As the author, you can delete this riddle. Existing attempts and hidden checks will be removed.</p>
+                <p>As the author you can delete this riddle. Existing attempts and everything associated to it will be removed.</p>
                 <Button type="button" variant="danger" data-testid="delete-riddle-submit" onClick={handleDeleteChallenge} disabled={isDeleting}>
                   {isDeleting ? "Deleting" : "Delete riddle"}
                 </Button>
