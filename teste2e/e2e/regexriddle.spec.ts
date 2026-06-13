@@ -447,13 +447,14 @@ test("2. Creation flow: create a valid riddle -> open detail -> find it in the c
   const { context, page } = await openPrimaryPage(browser);
 
   try {
-    const createdChallenge = await createChallenge(
-      page,
-      buildChallengeData(testTitles.creationFlow),
-    );
+    const challengeData = buildChallengeData(testTitles.creationFlow);
+    const createdChallenge = await createChallenge(page, challengeData);
 
-    await expect(page.getByText("Secret regex", { exact: true })).toBeVisible();
-    await expect(page.getByText("hidden", { exact: true })).toBeVisible();
+    await expect(page.getByText("POSITIVE EXAMPLE", { exact: true })).toBeVisible();
+    await expect(page.getByText("NEGATIVE EXAMPLE", { exact: true })).toBeVisible();
+    await expect(page.getByText(challengeData.matchingExample, { exact: true })).toBeVisible();
+    await expect(page.getByText(challengeData.nonMatchingExample, { exact: true })).toBeVisible();
+    await expect(page.getByText(challengeData.secretPattern, { exact: true })).toHaveCount(0);
 
     const card = await assertChallengeIsInList(page, testTitles.creationFlow);
     await card.getByRole("link", { name: /\[ Open \]/i }).click();
