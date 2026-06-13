@@ -128,13 +128,7 @@ export function ProfilePage() {
           />
         ) : null}
       </TerminalPanel>
-
-      <TerminalPanel title="Public identity">
-        <div className={styles.profileHeader}>
-          <UserIdentity user={user} />
-          <p>This is how other players see your avatar and username across REGEXRIDDLE.</p>
-        </div>
-      </TerminalPanel>
+      
     </PageStack>
   );
 }

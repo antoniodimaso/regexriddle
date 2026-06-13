@@ -19,7 +19,6 @@ export function LeaderboardTable({
   return (
     <DataTable minWidth="40rem">
       <table data-testid="leaderboard-table">
-        <caption>REGEXRIDDLE leaderboard</caption>
         <thead>
           <tr>
             <th>#</th>

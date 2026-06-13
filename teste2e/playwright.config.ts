@@ -13,7 +13,8 @@ const backendEnv = {
   DATABASE_URL: process.env.E2E_DATABASE_URL ?? 'file:../../teste2e/.runtime/db/e2e.db',
   FRONTEND_ORIGIN: frontendUrl,
   LOG_DIRECTORY: process.env.E2E_LOG_DIRECTORY ?? '../teste2e/.runtime/logs',
-  UPLOADS_ROOT_DIR: process.env.E2E_UPLOADS_ROOT_DIR ?? '../teste2e/.runtime/uploads'
+  UPLOADS_ROOT_DIR: process.env.E2E_UPLOADS_ROOT_DIR ?? '../teste2e/.runtime/uploads',
+  REGEX_TIMEOUT_MS: process.env.E2E_REGEX_TIMEOUT_MS ?? '2000'
 };
 
 export default defineConfig({

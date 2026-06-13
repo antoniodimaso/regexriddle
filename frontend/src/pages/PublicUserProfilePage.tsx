@@ -58,7 +58,6 @@ export function PublicUserProfilePage() {
 
   return (
     <PageStack>
-      <BackLink to="/leaderboard">Back to leaderboard</BackLink>
       <LoadState isLoading={isLoading} error={error} loadingLabel="Loading user profile" />
 
       {!isLoading && !error && profile ? (
@@ -66,7 +65,6 @@ export function PublicUserProfilePage() {
           <TerminalPanel title="Player profile">
             <div className={styles.profileHeader}>
               <UserIdentity user={profile.user} size="lg" link={false} />
-              <p>Public player card. It only shows game identity and REGEXRIDDLE statistics.</p>
             </div>
           </TerminalPanel>
 

@@ -23,7 +23,7 @@ export const env = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
   port: readInt(process.env.PORT, 3000),
   frontendOrigin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173',
-  regexTimeoutMs: readInt(process.env.REGEX_TIMEOUT_MS, 250),
+  regexTimeoutMs: readInt(process.env.REGEX_TIMEOUT_MS, 2000),
   logDirectory: process.env.LOG_DIRECTORY ?? 'logs',
   uploadsRootDirectory: process.env.UPLOADS_ROOT_DIR ?? 'uploads',
   sessionSecretRotationEnabled: readBoolean(process.env.SESSION_SECRET_ROTATION_ENABLED, true),
