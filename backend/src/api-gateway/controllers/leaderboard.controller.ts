@@ -1,7 +1,8 @@
 import type { Request, Response } from 'express';
 import { leaderboardPublicApi } from '../../modules/leaderboard/leaderboard.public.js';
 import { leaderboardQuerySchema } from '../../modules/leaderboard/leaderboard.schemas.js';
-import { toLeaderboardEntryDto, toUserStatsDto } from '../dto/leaderboard.dto.js';
+import { toLeaderboardEntryDto } from '../dto/leaderboard.dto.js';
+import { toUserStatsDto } from '../dto/stats.dto.js';
 import { requireAuthenticatedUser } from '../requestContext.js';
 
 export async function getLeaderboard(req: Request, res: Response) {

@@ -1,4 +1,5 @@
 import type { UserStatsRecord } from '../../modules/leaderboard/leaderboard.public.js';
+import { toUserStatsDto, type UserStatsDto } from './stats.dto.js';
 
 export type UserDtoSource = {
   id: string;
@@ -15,7 +16,24 @@ export type PublicUserDtoSource = {
   createdAt?: Date;
 };
 
-export function toPublicUserDto(user: PublicUserDtoSource) {
+export type PublicUserDto = {
+  id: string;
+  username: string;
+  avatarUrl: string | null;
+  createdAt?: Date;
+};
+
+export type UserDto = PublicUserDto & {
+  email: string;
+  createdAt: Date;
+};
+
+export type PublicUserProfileDto = {
+  user: PublicUserDto;
+  stats: UserStatsDto;
+};
+
+export function toPublicUserDto(user: PublicUserDtoSource): PublicUserDto {
   return {
     id: user.id,
     username: user.username,
@@ -24,7 +42,7 @@ export function toPublicUserDto(user: PublicUserDtoSource) {
   };
 }
 
-export function toUserDto(user: UserDtoSource) {
+export function toUserDto(user: UserDtoSource): UserDto {
   return {
     ...toPublicUserDto(user),
     email: user.email,
@@ -32,17 +50,10 @@ export function toUserDto(user: UserDtoSource) {
   };
 }
 
-export function toUserStatsDto(stats: UserStatsRecord) {
-  return {
-    createdChallenges: stats.createdChallenges,
-    totalAttempts: stats.totalAttempts,
-    failedAttempts: stats.failedAttempts,
-    solvedCount: stats.solvedCount,
-    averageAttemptsPerSolved: Number(stats.averageAttemptsPerSolved.toFixed(2))
-  };
-}
-
-export function toPublicUserProfileDto(input: { user: PublicUserDtoSource; stats: UserStatsRecord }) {
+export function toPublicUserProfileDto(input: {
+  user: PublicUserDtoSource;
+  stats: UserStatsRecord;
+}): PublicUserProfileDto {
   return {
     user: toPublicUserDto(input.user),
     stats: toUserStatsDto(input.stats)
