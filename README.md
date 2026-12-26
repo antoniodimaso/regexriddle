@@ -1,22 +1,30 @@
 # RegexRiddle
 
-RegexRiddle is a web game where players reverse-engineer regular expressions. Each riddle shows one string that matches and one that doesn't. Submit a pattern and see how many hidden checks it passes before trying again.
+RegexRiddle is a web game about guessing regular expressions from examples.
 
-[Browse riddles](#browse-riddles) · [Leaderboard](#leaderboard) · [Run locally](#run-locally)
+[Browse riddles](#browse-riddles) · [Solve a riddle](#solve-a-riddle) · [Leaderboard](#leaderboard) · [Run locally](#run-locally)
 
-![The Product code riddle showing a matching and a non-matching example, the regex submission form, and a partial result against hidden checks](docs/media/riddle-attempt.png)
+![The RegexRiddle home page with its ASCII logo, an introduction to the game and buttons to start or learn how to play](docs/media/home.png)
 
 ## Browse riddles
 
-Find a riddle by name or publish your own. When creating a riddle, you provide a secret regex, two public examples and a set of hidden strings to check players' submissions.
+Choose a riddle from the catalog. Each card shows one string that matches the hidden pattern and one that doesn't.
 
-![The riddle catalog with a search field and cards showing matching and non-matching examples](docs/media/riddle-catalog.png)
+![Three riddle cards with matching and non-matching examples](docs/media/riddle-catalog.png)
+
+## Solve a riddle
+
+For Product code, `ABC-1234` matches and `AB-1234` doesn't. Submit a regex that explains both examples. The game checks it against hidden strings and reports the score for matching and non-matching cases.
+
+![The solved Product code riddle showing the public examples, a perfect score against the hidden checks and the submitted regex in the attempt history](docs/media/riddle-attempt.png)
+
+You can publish your own riddles by supplying a secret regex, two public examples and hidden checks.
 
 ## Leaderboard
 
 See how players rank by riddles solved and open their public profiles to see their stats.
 
-![The leaderboard showing player rankings, riddles solved and average attempts](docs/media/leaderboard.png)
+![The top of the leaderboard showing player rankings, riddles solved and average attempts](docs/media/leaderboard.png)
 
 ## Run locally
 
