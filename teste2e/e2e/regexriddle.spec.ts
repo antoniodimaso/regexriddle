@@ -15,49 +15,49 @@ const backendApiUrl =
 const password = "Password123";
 
 const seedUsers = {
-  tedHatty: {
-    username: "TedHatty",
-    email: "tedhatty@regexriddle.com",
+  antonio: {
+    username: "antonio",
+    email: "antonio@regexriddle.test",
     password,
   },
-  kiferX: {
-    username: "kiferX",
-    email: "kiferx@regexriddle.com",
+  matteo: {
+    username: "matteo",
+    email: "matteo@regexriddle.test",
     password,
   },
-  wedgeridoo: {
-    username: "Wedgeridoo",
-    email: "wedgeridoo@regexriddle.com",
+  luca: {
+    username: "luca",
+    email: "luca@regexriddle.test",
     password,
   },
-  alessio: {
-    username: "Alessio",
-    email: "alessio@regexriddle.com",
+  giulia: {
+    username: "giulia",
+    email: "giulia@regexriddle.test",
     password,
   },
-  francescoGolino: {
-    username: "FrancescoGolino",
-    email: "francescogolino@regexriddle.com",
+  sofia: {
+    username: "sofia",
+    email: "sofia@regexriddle.test",
     password,
   },
-  garbu: {
-    username: "Garbu",
-    email: "garbu@regexriddle.com",
+  marco: {
+    username: "marco",
+    email: "marco@regexriddle.test",
     password,
   },
-  mortadello: {
-    username: "Mortadello",
-    email: "mortadello@regexriddle.com",
+  elena: {
+    username: "elena",
+    email: "elena@regexriddle.test",
     password,
   },
-  alexandrix: {
-    username: "Alexandrix",
-    email: "alexandrix@regexriddle.com",
+  andrea: {
+    username: "andrea",
+    email: "andrea@regexriddle.test",
     password,
   },
-  denom: {
-    username: "Denom",
-    email: "denom@regexriddle.com",
+  chiara: {
+    username: "chiara",
+    email: "chiara@regexriddle.test",
     password,
   },
 } as const;
@@ -574,8 +574,8 @@ test("5. Daily creation limit: max 2 riddles can be created by one user in a sin
 test("6. Deletion cascade: delete a riddle and remove its attempts and related data", async ({
   browser,
 }) => {
-  const authorSession = await openSeedPage(browser, "alessio");
-  const solverSession = await openSeedPage(browser, "garbu");
+  const authorSession = await openSeedPage(browser, "giulia");
+  const solverSession = await openSeedPage(browser, "marco");
 
   try {
     const createdChallenge = await createChallenge(
@@ -638,7 +638,7 @@ test("6. Deletion cascade: delete a riddle and remove its attempts and related d
 test("7. Ownership rule: creator cannot solve their own riddle", async ({
   browser,
 }) => {
-  const { context, page } = await openSeedPage(browser, "kiferX");
+  const { context, page } = await openSeedPage(browser, "matteo");
 
   try {
     const createdChallenge = await createChallenge(
@@ -680,7 +680,7 @@ test("7. Ownership rule: creator cannot solve their own riddle", async ({
 test("8. Solved persistence: after solving, reload keeps it solved and blocks further attempts", async ({
   browser,
 }) => {
-  const authorSession = await openSeedPage(browser, "wedgeridoo");
+  const authorSession = await openSeedPage(browser, "luca");
   const solverSession = await openPrimaryPage(browser);
 
   try {
@@ -744,7 +744,7 @@ test("8. Solved persistence: after solving, reload keeps it solved and blocks fu
 test("9. Attempt limit: max 5 attempts per riddle before game over", async ({
   browser,
 }) => {
-  const authorSession = await openSeedPage(browser, "francescoGolino");
+  const authorSession = await openSeedPage(browser, "sofia");
   const solverSession = await openPrimaryPage(browser);
 
   try {
@@ -882,7 +882,7 @@ test("10. Profile flow: upload avatar -> change username -> reload and verify pe
 test("11. Security: challenge text is escaped and does not execute XSS payloads", async ({
   browser,
 }) => {
-  const { context, page } = await openSeedPage(browser, "denom");
+  const { context, page } = await openSeedPage(browser, "chiara");
 
   try {
     const xssPayload = `<script>window.__regexriddleXss = true</script>`;
@@ -918,7 +918,7 @@ test("11. Security: challenge text is escaped and does not execute XSS payloads"
 test("12. Security: unsafe regex is rejected and not persisted", async ({
   browser,
 }) => {
-  const { context, page } = await openSeedPage(browser, "alexandrix");
+  const { context, page } = await openSeedPage(browser, "andrea");
 
   try {
     const unsafeChallenge = buildChallengeData(testTitles.unsafeRegex, {
