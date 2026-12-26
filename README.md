@@ -10,13 +10,13 @@ RegexRiddle is a web game about guessing regular expressions from examples.
 
 Choose a riddle from the catalog. Each card shows one string that matches the hidden pattern and one that doesn't.
 
-![Three riddle cards with matching and non-matching examples](docs/media/riddle-catalog.png)
+![Three riddle cards with matching and non-matching examples](docs/media/catalog-cards.png)
 
 ## Solve a riddle
 
 For Product code, `ABC-1234` matches and `AB-1234` doesn't. Submit a regex that explains both examples. The game checks it against hidden strings and reports the score for matching and non-matching cases.
 
-![The solved Product code riddle showing the public examples, a perfect score against the hidden checks and the submitted regex in the attempt history](docs/media/riddle-attempt.png)
+![The solved Product code riddle showing the public examples, a perfect score against the hidden checks and the submitted regex in the attempt history](docs/media/solved-riddle.png)
 
 You can publish your own riddles by supplying a secret regex, two public examples and hidden checks.
 
@@ -24,7 +24,7 @@ You can publish your own riddles by supplying a secret regex, two public example
 
 See how players rank by riddles solved and open their public profiles to see their stats.
 
-![The top of the leaderboard showing player rankings, riddles solved and average attempts](docs/media/leaderboard.png)
+![The top of the leaderboard showing player rankings, riddles solved and average attempts](docs/media/leaderboard-preview.png)
 
 ## Run locally
 
