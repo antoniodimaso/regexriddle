@@ -1,21 +1,27 @@
-# Introduction
-Full-stack web application REGEXRIDDLE.
+# RegexRiddle
 
-The idea is simple: each challenge hides a regular expression.  
-The creator gives one example that matches it and one example that does not. Other users have to uncover the rule and submit their own regex.
+RegexRiddle is a web game where players reverse-engineer regular expressions. Each riddle shows one string that matches and one that doesn't. Submit a pattern and see how many hidden checks it passes before trying again.
 
-To avoid making the solution obvious each challenge also has hidden control strings. These strings are not shown to players and are used by the backend to check whether an attempted regex behaves like the original one.
+[Browse riddles](#browse-riddles) · [Leaderboard](#leaderboard) · [Run locally](#run-locally)
 
-## Project structure
-- `backend/` contains the REST API, authentication, database logic and regex checking.
-- `frontend/` contains the React SPA.
-- `teste2e/` contains the independent Playwright End-to-End test package.
+![The Product code riddle showing a matching and a non-matching example, the regex submission form, and a partial result against hidden checks](docs/media/riddle-attempt.png)
 
-## Setup
-Use Node.js 22.12.0 or newer. Detailed setup instructions are available in:
+## Browse riddles
 
-- `backend/README.md`
-- `frontend/README.md`
-- `teste2e/README.md`
+Find a riddle by name or publish your own. When creating a riddle, you provide a secret regex, two public examples and a set of hidden strings to check players' submissions.
 
-The backend should be started before the frontend. The E2E test package can start both services automatically when the tests run.
+![The riddle catalog with a search field and cards showing matching and non-matching examples](docs/media/riddle-catalog.png)
+
+## Leaderboard
+
+See how players rank by riddles solved and open their public profiles to see their stats.
+
+![The leaderboard showing player rankings, riddles solved and average attempts](docs/media/leaderboard.png)
+
+## Run locally
+
+Use Node.js 22.12.0 or newer. Start the backend before the frontend.
+
+- [Backend setup](backend/README.md) for the Express REST API and its Prisma and SQLite database.
+- [Frontend setup](frontend/README.md) for the React app.
+- [End-to-end tests](teste2e/README.md) for the independent Playwright suite, which starts both services automatically.
